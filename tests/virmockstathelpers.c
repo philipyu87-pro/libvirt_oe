@@ -230,6 +230,7 @@ int stat64(const char *path, struct stat64 *sb)
 }
 #endif
 
+//test glibc 2.33
 #ifdef MOCK___XSTAT
 int
 __xstat(int ver, const char *path, struct stat *sb)
