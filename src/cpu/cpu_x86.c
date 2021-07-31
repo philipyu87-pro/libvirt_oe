@@ -1747,7 +1747,7 @@ virCPUx86DataParse(xmlXPathContextPtr ctxt)
     goto cleanup;
 }
 
-
+// Test
 /* A helper macro to exit the cpu computation function without writing
  * redundant code:
  * MSG: error message
