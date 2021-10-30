@@ -287,6 +287,23 @@ msgid ""
 "    -F | --append-file <file>      append file to an existing profile\n"
 "\n"
 msgstr ""
+"%s 模式 [选项] [附加文件] [< def.xml]\n"
+"\n"
+"  模式:\n"
+"    -a | --add                     加载配置文件\n"
+"    -c | --create                  从模板中创建文件\n"
+"    -D | --delete                  卸载并删除生成的配置文件 "
+"规则\n"
+"    -r | --replace                 重新加载配置文件\n"
+"    -R | --remove                  卸载配置文件\n"
+"  选项:\n"
+"    -d | --dryrun                  试运行\n"
+"    -u | --uuid <uuid>             通用唯一识别码 (配置文件名)\n"
+"    -h | --help                    这个帮助\n"
+"  附加文件:\n"
+"    -f | --add-file <file>         添加文件到配置XML生成的配置文件\n"
+"    -F | --append-file <file>      添加文件到已存在的配置文件\n"
+"\n"
 
 #, c-format
 msgid ""
@@ -525,11 +542,11 @@ msgstr "不支持该操作"
 
 #, c-format
 msgid "%s array element does not contain a string"
-msgstr ""
+msgstr "%s 数组元素不包含字符串"
 
 #, c-format
 msgid "%s array element is missing item %zu"
-msgstr ""
+msgstr "%s 数组元素缺少此项 %zu"
 
 #, c-format
 msgid "%s can't be empty"
@@ -561,7 +578,7 @@ msgstr "%s 要求 UID 和 GID 参数"
 
 #, c-format
 msgid "%s failed new mode for target '%s' with status '%d'"
-msgstr ""
+msgstr "%s 失败 目标的新模式 '%s' 状态 '%d'"
 
 #, c-format
 msgid "%s family specified for non-IPv4 address '%s' in network '%s'"
@@ -573,7 +590,7 @@ msgstr "%s 转发请求，但没有为网络 '%s' 提供 IP地址"
 
 #, c-format
 msgid "%s graphics are not supported with this QEMU"
-msgstr ""
+msgstr "QEMU 不支持 %s graphics"
 
 #, c-format
 msgid "%s harddisk '%s' has unsupported cache mode '%s'"
@@ -617,7 +634,7 @@ msgstr "%s 缺少 'type' 属性"
 
 #, c-format
 msgid "%s is missing or not an array"
-msgstr ""
+msgstr "%s 缺失或不是数组"
 
 #, fuzzy, c-format
 msgid "%s is not an executable"
@@ -637,19 +654,19 @@ msgstr "%s 长度超过上限：%d > %d"
 
 #, c-format
 msgid "%s model of watchdog can go only on PCI bus"
-msgstr ""
+msgstr "看门狗模式 %s 只能运行在PCI总线上 "
 
 #, c-format
 msgid "%s model of watchdog does not support configuring the address"
-msgstr ""
+msgstr "看门狗模式 %s 不支持配置地址"
 
 #, c-format
 msgid "%s model of watchdog is allowed for s390 and s390x only"
-msgstr ""
+msgstr "看门狗模式 %s 只在 s390 和 s390x 上允许"
 
 #, c-format
 msgid "%s model of watchdog is virtual and cannot go on any bus."
-msgstr ""
+msgstr "看门狗模式 %s 是虚拟化的，不能运行在任何总线上. "
 
 #, c-format
 msgid "%s module is not loaded, "
@@ -661,7 +678,7 @@ msgstr "系统不可用"
 
 #, c-format
 msgid "%s not available, firewall backend will not function"
-msgstr ""
+msgstr "%s 不可用,防火墙后端将会不起作用"
 
 #, fuzzy, c-format
 msgid "%s not found in %s"
@@ -853,15 +870,15 @@ msgstr "%s：路由定义中无法识别的产品线  '%s'"
 
 #, c-format
 msgid "%s: cannot connect to '%s': %s\n"
-msgstr ""
+msgstr "%s: 无法连接到 '%s': %s\n"
 
 #, c-format
 msgid "%s: cannot parse URI transport '%s': %s\n"
-msgstr ""
+msgstr "%s: 不能解析URI传输 '%s': %s\n"
 
 #, c-format
 msgid "%s: could not proxy traffic: %s\n"
-msgstr ""
+msgstr "%s: 不能代理流量: %s\n"
 
 #, c-format
 msgid "%s: error: %s%c"
@@ -979,7 +996,7 @@ msgstr "%s: remote_display_port_min: 端口必须大于或者等于 %d"
 
 #, c-format
 msgid "%s: must be run as root\n"
-msgstr ""
+msgstr "%s:必须运行在root用户\n"
 
 #, fuzzy, c-format
 msgid "%s: must not be run setuid root\n"
@@ -1117,7 +1134,7 @@ msgstr "SCSI 控制器只支持 1 个总线"
 
 #, c-format
 msgid "'%s' denied access"
-msgstr ""
+msgstr "'%s' 拒绝访问"
 
 #, c-format
 msgid "'%s' does not exist"
@@ -1129,7 +1146,7 @@ msgstr "'%s' 不适用于内存"
 
 #, c-format
 msgid "'%s' is not a VF device"
-msgstr ""
+msgstr "'%s' 不是 VF 设备"
 
 #, fuzzy, c-format
 msgid "'%s' is not a known interface"
@@ -1137,7 +1154,7 @@ msgstr "无效路径，'%s' 是未知接口"
 
 #, c-format
 msgid "'%s' is not a suitable bridge helper"
-msgstr ""
+msgstr "'%s' is not a suitable bridge helper"
 
 #, c-format
 msgid "'%s' is not a suitable dbus-daemon"
@@ -1153,11 +1170,11 @@ msgstr "这个 QEMU 二进制中不支持 %s"
 
 #, c-format
 msgid "'%s' missing"
-msgstr ""
+msgstr "'%s' 缺失"
 
 #, c-format
 msgid "'%s' requires shared memory"
-msgstr ""
+msgstr "'%s' 要求共享内存"
 
 #, c-format
 msgid "'%s' scheduler bitmap '%s' is empty"
@@ -1169,7 +1186,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' value longer than '%zu' bytes"
-msgstr ""
+msgstr "'%s' 值长于 '%zu' 字节"
 
 #, fuzzy
 msgid ""
@@ -1181,23 +1198,23 @@ msgid "':' not allowed in RBD source volume name '%s'"
 msgstr "RBD 源卷名称 '%s' 中部允许使用 ':'"
 
 msgid "'adapter' name must be specified for scsi hostdev source"
-msgstr ""
+msgstr "必须为 scsi 主机设备源指定适配器名称 "
 
 msgid "'address' is not supported for 'ramfb' video devices"
-msgstr ""
+msgstr "'ramfb 视频设备不支持 ‘address’ "
 
 msgid "'address' must be specified for scsi hostdev source"
-msgstr ""
+msgstr "必须为 scsi 主机设备源指定 'address'"
 
 msgid ""
 "'arch' element cannot be used inside 'cpu' element with 'match' attribute'"
 msgstr "'arch' 元素不能在  'cpu'  元素与 'match' 属性一同使用"
 
 msgid "'base' and 'baseNode' can't be used together"
-msgstr ""
+msgstr "'base' 和 'baseNode' 不能一起使用"
 
 msgid "'cache' refers to a non-existent NUMA node cache"
-msgstr ""
+msgstr "'cache' 参考一个不存在的 NUMA 节点缓存"
 
 msgid "'can-offline' missing in reply of guest-get-vcpus"
 msgstr "guest-get-vcpus 回复中缺少 'can-offline'"
@@ -1213,7 +1230,8 @@ msgstr "不支持 fs 格式 %s"
 msgid ""
 "'directory' storage format is not directly supported by QEMU, use 'dir' disk "
 "type instead"
-msgstr ""
+msgstr "QEMU 不直接支持 'directory' 存储格式,使用'dir' disk "
+"类型代替"
 
 msgid "'disk' missing in reply of guest-get-fsinfo"
 msgstr "guest-get-fsinfo 回复中缺少 'disk' "
@@ -1251,7 +1269,7 @@ msgid "'iothread' is only supported for virtio-scsi controller"
 msgstr "只有 virtio-scsi 支持 'queues'"
 
 msgid "'jack' audio backend is not supported with this QEMU"
-msgstr ""
+msgstr "这个 QEMU 不支持'jack' 音频后端"
 
 msgid "'logical-id' missing in reply of guest-get-vcpus"
 msgstr "guest-get-vcpus 回复中缺少 'logical-id'"
@@ -1265,7 +1283,7 @@ msgid "'max_sectors' is only supported by virtio-scsi controller"
 msgstr "只有 virtio-scsi 支持 'queues'"
 
 msgid "'max_workers' must be greater than 0"
-msgstr ""
+msgstr "max_workers' 必须大于 0"
 
 #, fuzzy, c-format
 msgid ""
@@ -1293,7 +1311,7 @@ msgid "'network' attribute is valid only for listen type 'network'"
 msgstr "没有使用 <interface type='network'/> 指定 <source>‘networking’属性"
 
 msgid "'nfs' host must use TCP protocol"
-msgstr ""
+msgstr "'nfs' 主机必须使用 TCP protocol"
 
 msgid "'nfs' protocol is not supported with this QEMU binary"
 msgstr ""
@@ -1315,7 +1333,7 @@ msgid "'partition' missing in reply of guest-get-disks"
 msgstr ""
 
 msgid "'pci-controller' missing"
-msgstr ""
+msgstr "pci-controller' 缺失"
 
 msgid "'peak' and 'burst' require 'average' attribute"
 msgstr "'peak' 和 'burst' 需要 'average' 属性"
@@ -1354,7 +1372,7 @@ msgid "'sibling_id %d' does not refer to a valid cell within NUMA 'cell id %d'"
 msgstr ""
 
 msgid "'socket' attribute is valid only for listen type 'socket'"
-msgstr ""
+msgstr "'socket' 属性 只对监听类型为 ‘socket’ 有效"
 
 #, fuzzy
 msgid "'ssh' protocol is not yet supported"
@@ -1394,7 +1412,7 @@ msgid "'vhostuser' driver is only supported with 'virtio' device"
 msgstr "只在 virtio 网络接口中支持 vhost-net"
 
 msgid "'virtio-s390' addresses are no longer supported"
-msgstr ""
+msgstr "'virtio-s390' 不再被支持"
 
 msgid "'wwnn' and 'wwpn' must be specified for adapter type 'fchost'"
 msgstr "必须为适配器类型 'fchost' 指定 'wwnn' 和 'wwpn'"
@@ -1572,7 +1590,7 @@ msgid "--descendants requires either --from or --current"
 msgstr "--descendants 需要 --from 或者 --current"
 
 msgid "--format only works with --memory-only"
-msgstr ""
+msgstr "--format 只在 --memory-only 生效"
 
 msgid ""
 "--listen parameter not permitted with systemd activation sockets, see 'man "
@@ -1586,7 +1604,7 @@ msgid "--min-workers must be less than or equal to --max-workers"
 msgstr "选项--min-workers的值必须小于或等于--max-workers的值"
 
 msgid "--source-protocol option requires --sourcetype network"
-msgstr ""
+msgstr "选项-source-protocol 要求选项 --sourcetype network"
 
 msgid ""
 "--verbose requires at least one of --timeout, --wait, --pivot, or --finish"
@@ -1632,7 +1650,7 @@ msgid "<forward dev='%s'> must match first <interface dev='%s'/> in network %s"
 msgstr "<forward dev='%s'> 必须与网络 %s 中第一个 <interface dev='%s'/> 映射"
 
 msgid "<hostdev> attribute 'display' is only supported with model='vfio-pci'"
-msgstr ""
+msgstr "<hostdev> 属性 'display' 只在 model='vfio-pci' 下被支持"
 
 msgid "<reservations/> allowed only for lun devices"
 msgstr ""
@@ -1838,7 +1856,7 @@ msgid "An error occurred, but the cause is unknown"
 msgstr "出错，但原因不明。"
 
 msgid "An event loop implementation must be registered"
-msgstr ""
+msgstr "一个事件循环执行必须被登记"
 
 msgid "An explicit disk format must be specified"
 msgstr "必须明确指定磁盘格式"
@@ -1849,7 +1867,7 @@ msgstr "没有找到 CPU 型号 %s 的上一代型号 %s"
 
 #, c-format
 msgid "Another close callback is already defined for domain %s"
-msgstr "已为域 %s 定义另一个 close 回叫"
+msgstr "已为域 %s 定义另一个 close 回调"
 
 #, fuzzy
 msgid "Another relabel transaction is already started"
@@ -1870,7 +1888,7 @@ msgstr "memnode 元素中的参数 'cellid' 必须与现有虚拟机 NUMA 单元
 
 #, c-format
 msgid "Argument 'node' %zu outranges defined number of NUMA nodes"
-msgstr ""
+msgstr "参数 ‘node’ %zu 超出定义的NUMA nodes数"
 
 msgid "Arguments must be non null"
 msgstr "参数不能为空"
@@ -1928,7 +1946,7 @@ msgstr "附加设备 %s 没有类型"
 
 #, c-format
 msgid "Attaching devices of type %d is not implemented"
-msgstr ""
+msgstr "附加的设备类型 %d 没有实施"
 
 #, c-format
 msgid ""
@@ -2009,7 +2027,7 @@ msgid "Available:"
 msgstr "可用："
 
 msgid "Backup"
-msgstr ""
+msgstr "备份"
 
 #, fuzzy
 msgid "Backup Dump XML"
@@ -2166,7 +2184,7 @@ msgstr ""
 
 #, c-format
 msgid "CHS translation mode can only be set for 'ide' bus not '%s'"
-msgstr ""
+msgstr "CHS 转换模式只能用在‘ide’ bus 而不是 “%s”"
 
 #, c-format
 msgid "CPU %d in cpulist '%s' exceed the maxcpu %d"
@@ -2195,11 +2213,11 @@ msgstr ""
 
 #, c-format
 msgid "CPU cache mode '%s' can only be used with '%s' / '%s' CPUs"
-msgstr ""
+msgstr "CPU cache mode '%s' 只能用在'%s' / '%s' CPUs"
 
 #, c-format
 msgid "CPU cache mode '%s' can only be used with level='3'"
-msgstr ""
+msgstr "CPU cache mode '%s' 只能用在level='3' 时"
 
 #, fuzzy, c-format
 msgid "CPU cache specification is not supported for '%s' architecture"
@@ -2273,11 +2291,11 @@ msgstr "CPU 型号 %s 对于目标服务器来说太长"
 
 #, c-format
 msgid "CPU model '%s'"
-msgstr ""
+msgstr "CPU 型号 '%s'"
 
 #, c-format
 msgid "CPU model '%s' not supported by hypervisor"
-msgstr ""
+msgstr "hypervisor 不支持 CPU model '%s'"
 
 msgid "CPU model:"
 msgstr "CPU 型号："
@@ -2306,7 +2324,7 @@ msgid "CPU topology doesn't match maximum vcpu count"
 msgstr "检索最大 vcpu 计数失败"
 
 msgid "CPU topology doesn't match the desired vcpu count"
-msgstr ""
+msgstr "不匹配需求的vcpu count"
 
 #, fuzzy
 msgid "CPU tuning is not available in session mode"
@@ -2392,7 +2410,7 @@ msgstr "QEMU 可执行 %s 不支持 TPM 后端类型 %s"
 
 #, c-format
 msgid "Cache level '%u' already defined"
-msgstr ""
+msgstr "Cache level '%u' 早已被定义"
 
 #, c-format
 msgid "Cache with id %u does not exists for level %d"
@@ -2659,7 +2677,7 @@ msgstr "无法检查 QEMU 二进制文件 %s"
 
 #, c-format
 msgid "Cannot check QEMU module directory %s"
-msgstr ""
+msgstr "不能检查QEMU 模块目录"
 
 #, fuzzy
 msgid "Cannot check address family on this platform"
@@ -2689,7 +2707,7 @@ msgid "Cannot convert socket address to string: %s"
 msgstr "无法将插槽地址转换为字符串：%s"
 
 msgid "Cannot convert wide character string back to multi-byte domain name"
-msgstr ""
+msgstr "不能转化宽字节字符串到多字节域名"
 
 #, c-format
 msgid "Cannot create %s"
@@ -2706,7 +2724,7 @@ msgid "Cannot create a vboxSnapshotXmlHardDisk"
 msgstr "无法生成自动启动目录 %s"
 
 msgid "Cannot create a vboxSnapshotXmlSnapshotPtr"
-msgstr ""
+msgstr "无法创建vboxSnapshotXmlSnapshotPtr"
 
 #, c-format
 msgid "Cannot create autostart directory %s"
@@ -2733,11 +2751,11 @@ msgstr "无法生成日志目录 '%s'"
 
 #, c-format
 msgid "Cannot create socket '%s'"
-msgstr ""
+msgstr "无法创建套接字 '%s'"
 
 #, c-format
 msgid "Cannot create socket directory '%s'"
-msgstr ""
+msgstr "无法创建套接字目录 '%s'"
 
 #, fuzzy, c-format
 msgid "Cannot create user runtime directory '%s'"
@@ -3002,7 +3020,7 @@ msgstr "无法阻断信号"
 
 #, c-format
 msgid "Cannot migrate empty or read-only disk %s"
-msgstr ""
+msgstr "不能迁移空的或只读的硬盘 %s"
 
 #, c-format
 msgid "Cannot mount filesystem type %s"
@@ -3117,7 +3135,7 @@ msgid "Cannot parse <Snapshot> 'uuid' attribute"
 msgstr "无法解析 <address> 'ssid' 属性"
 
 msgid "Cannot parse <Snapshot> <Hardware> node"
-msgstr ""
+msgstr "无法解析 <Snapshot> <Hardware> 节点"
 
 #, fuzzy
 msgid "Cannot parse <Snapshot> <StorageControllers> node"
@@ -3264,7 +3282,7 @@ msgstr "无法在活跃的域中重新定义内存最大值"
 
 #, c-format
 msgid "Cannot resolve %s address: %s"
-msgstr ""
+msgstr "不能解析 %s 地址: %s"
 
 msgid "Cannot run interactive console without a controlling TTY"
 msgstr "没有控制的 TTY 则不能运行互动控制台"
@@ -3626,7 +3644,7 @@ msgid "Client '%llu' disconnected"
 msgstr "已断开client '%llu' 的连接"
 
 msgid "Client ID or DUID"
-msgstr ""
+msgstr "客户端 ID 或 DUID"
 
 #, fuzzy
 msgid "Client not found"
@@ -3738,7 +3756,7 @@ msgstr "压缩流量："
 #, c-format
 msgid ""
 "Compression program for %s image format in configuration file isn't available"
-msgstr ""
+msgstr "在配置文件中 %s image 格式压缩程序不可用"
 
 msgid "Compute baseline CPU for a set of given CPUs."
 msgstr "为给定的 CPU 组计算基线 CPU"
@@ -3759,7 +3777,7 @@ msgstr "%s 调用的具体任务处于 unknown 状态"
 
 msgid ""
 "Config asks for inherit net namespace as well as private network interfaces"
-msgstr ""
+msgstr "配置要求继承网络命名空间和私有网络接口"
 
 #, c-format
 msgid "Config entry '%s' must represent a boolean value (true|false)"
@@ -3898,7 +3916,7 @@ msgid "Could not add child node %s"
 msgstr "无法找到 %s"
 
 msgid "Could not add child node to methodNode"
-msgstr ""
+msgstr "不能在 methodNode 添加子节点"
 
 #, fuzzy
 msgid "Could not add child to XML node"
@@ -4325,7 +4343,7 @@ msgstr "无法获取及其列表，rc=%08x"
 
 #, c-format
 msgid "Could not get free memory for host %s"
-msgstr ""
+msgstr "无法为 host %s 获取空闲内存"
 
 #, fuzzy, c-format
 msgid "Could not get instance ID for %s invocation"
@@ -4468,7 +4486,7 @@ msgstr "无法设定磁盘配额"
 
 #, c-format
 msgid "Could not get version information for host %s"
-msgstr ""
+msgstr "无法为host 获取版本信息"
 
 #, c-format
 msgid "Could not handle file name '%s'"
@@ -4680,7 +4698,7 @@ msgstr "无法在 '%s' 中解析有效磁盘索引"
 
 #, c-format
 msgid "Could not parse version from '%s'"
-msgstr ""
+msgstr "无法解析'%s' 版本"
 
 #, c-format
 msgid "Could not produce packed version number from '%s'"
@@ -4777,7 +4795,7 @@ msgid "Could not retrieve 'bridge/stp_state' for '%s'"
 msgstr "无法为 '%s' 检索 'bonding/stp_state'"
 
 msgid "Could not retrieve NIC settings"
-msgstr ""
+msgstr "不能检索 NIC 设置"
 
 msgid "Could not retrieve default Msvm_DiskDrive object"
 msgstr ""
@@ -4790,7 +4808,7 @@ msgid "Could not retrieve resource pool"
 msgstr "无法检索源池"
 
 msgid "Could not retrieve screenshot"
-msgstr ""
+msgstr "无法检索截屏"
 
 msgid "Could not retrieve the AutoStartDefaults object"
 msgstr "无法检索 AutoStartDefaults 对象"
@@ -4804,7 +4822,7 @@ msgstr "无法转换为快照 '%s': %s"
 
 #, c-format
 msgid "Could not run '%s'. exitstatus: %d; Check error log '%s' for details."
-msgstr ""
+msgstr "不能运行 ‘%s’, 退出状态: %d, 检查错误日志 '%s' 获取详细信息."
 
 #, c-format
 msgid "Could not search in datastore '%s': %s"
@@ -4866,7 +4884,7 @@ msgstr "无法启动域：%s"
 
 #, c-format
 msgid "Could not start 'swtpm'. exitstatus: %d, error: %s"
-msgstr ""
+msgstr "无法启动域：%s. 退出状态:%d, 错误: %s"
 
 #, c-format
 msgid "Could not start 'vhost-user-gpu'. exitstatus: %d"
@@ -5029,10 +5047,10 @@ msgid "Custom loader requires explicit %s configuration"
 msgstr "自定义负载程序需要显式 %s 配置"
 
 msgid "DAC imagelabel couldn't be determined"
-msgstr ""
+msgstr "无法确定 DAC 图像标签"
 
 msgid "DAC seclabel couldn't be determined"
-msgstr ""
+msgstr "无法确定 DAC seclabel"
 
 #, fuzzy, c-format
 msgid "DBus daemon %s didn't show up"
@@ -5092,10 +5110,10 @@ msgid "DatastoreInfo has unexpected type"
 msgstr "DatastoreInfo 有意外类型"
 
 msgid "Default paths:"
-msgstr ""
+msgstr "默认路径"
 
 msgid "Define a device by an xml file on a node"
-msgstr ""
+msgstr "通过节点上的 xml 文件定义一个设备"
 
 msgid "Define a domain."
 msgstr "定义一个域。"
@@ -5152,7 +5170,7 @@ msgid "Delete an IOThread from the guest domain."
 msgstr "在虚拟机域中输入 NMI"
 
 msgid "Delete the specified network port."
-msgstr ""
+msgstr "删除指定的网络端口"
 
 msgid "Deleted"
 msgstr ""
@@ -5293,7 +5311,7 @@ msgid "Device detached successfully\n"
 msgstr "成功分离设备\n"
 
 msgid "Device is already active"
-msgstr ""
+msgstr "设备已经在运行"
 
 msgid "Device is not a fibre channel HBA"
 msgstr "设备不是光纤 HBA"
