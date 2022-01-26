@@ -34,3 +34,6 @@ qemuDomainHotpatchApply(virDomainObjPtr vm,
 char *
 qemuDomainHotpatchUnapply(virDomainObjPtr vm,
                           const char *id);
+
+void
+qemuDomainHotpatchAutoload(virDomainObjPtr vm);
