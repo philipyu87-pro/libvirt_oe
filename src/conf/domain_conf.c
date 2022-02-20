@@ -20610,13 +20610,13 @@ virDomainFeaturesKVMDefParse(virDomainDef *def,
         feature = virDomainKVMTypeFromString((const char *)node->name);
         if (feature < 0) {
             virReportError(VIR_ERR_CONFIG_UNSUPPORTED,
-                            _("unsupported KVM feature: %s"),
-                            node->name);
+                           _("unsupported KVM feature: %s"),
+                           node->name);
             return -1;
         }
 
         if (virXMLPropTristateSwitch(node, "state", VIR_XML_PROP_REQUIRED,
-                                        &value) < 0)
+                                     &value) < 0)
             return -1;
 
         kvm->features[feature] = value;
@@ -20628,6 +20628,7 @@ virDomainFeaturesKVMDefParse(virDomainDef *def,
                                &kvm->dirty_ring_size) < 0) {
                 return -1;
             }
+
             if (!VIR_IS_POW2(kvm->dirty_ring_size) ||
                 kvm->dirty_ring_size < 1024 ||
                 kvm->dirty_ring_size > 65536) {
@@ -29242,7 +29243,7 @@ virDomainDefFormatFeatures(virBufferPtr buf,
                                               def->kvm_features->features[j]));
                     break;
 
-                 case VIR_DOMAIN_KVM_DIRTY_RING:
+                case VIR_DOMAIN_KVM_DIRTY_RING:
                     if (def->kvm_features->features[j] != VIR_TRISTATE_SWITCH_ABSENT) {
                         virBufferAsprintf(&childBuf, "<%s state='%s'",
                                           virDomainKVMTypeToString(j),

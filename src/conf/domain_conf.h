@@ -2301,7 +2301,7 @@ struct _virDomainResctrlDef {
 typedef struct _virDomainFeatureKVM virDomainFeatureKVM;
 struct _virDomainFeatureKVM {
     int features[VIR_DOMAIN_KVM_LAST];
-    
+
     unsigned int dirty_ring_size; /* size of dirty ring for each vCPU, no units */
 };
 

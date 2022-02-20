@@ -7295,7 +7295,7 @@ qemuBuildAccelCommandLine(virCommand *cmd,
 
     case VIR_DOMAIN_VIRT_KVM:
         virBufferAddLit(&buf, "kvm");
-         /*
+        /*
          * only handle the kvm case, tcg case use the legacy style
          * not that either kvm or tcg can be specified by libvirt
          * so do not worry about the conflict of specifying both
