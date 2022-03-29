@@ -138,6 +138,8 @@ module Libvirtd_qemu =
 
    let capability_filters_entry = str_array_entry "capability_filters"
 
+   let hotpatch_path_entry = str_entry "hotpatch_path"
+
    (* Each entry in the config is one of the following ... *)
    let entry = default_tls_entry
              | vnc_entry
@@ -161,6 +163,7 @@ module Libvirtd_qemu =
              | swtpm_entry
              | capability_filters_entry
              | obsolete_entry
+             | hotpatch_path_entry
 
    let comment = [ label "#comment" . del /#[ \t]*/ "# " .  store /([^ \t\n][^\n]*)?/ . del /\n/ "\n" ]
    let empty = [ label "#empty" . eol ]
