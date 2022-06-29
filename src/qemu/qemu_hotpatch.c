@@ -228,6 +228,8 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
 
     /* get hotpatch info from Patch.conf */
     patch_conf = g_strdup_printf("%s/Patch.conf", hotpatch_path);
+    if (!virFileExists(patch_conf))
+        return NULL;
     if ((len = virFileReadAll(patch_conf, MAX_FILE_SIZE, &buf)) < 0) {
         virReportError(VIR_ERR_INVALID_ARG, "%s",
                         _("Failed to read Patch.conf file."));
@@ -254,9 +256,9 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
         VIR_AUTOSTRINGLIST patch_info = NULL;
         g_autofree char *kpatch_dir = NULL;
         g_autofree char *file_path = NULL;
+        g_autofree char *output = NULL;
         struct dirent *de;
         DIR *dh;
-        int direrr;
 
         if (!strstr(lines[i], "QEMU-"))
             continue;
@@ -276,11 +278,10 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
 
         if (virDirOpen(&dh, kpatch_dir) < 0)
             return NULL;
-        if ((direrr = virDirRead(dh, &de, kpatch_dir)) > 0) {
-            GStatBuf sb;
+        if (virDirRead(dh, &de, kpatch_dir) > 0) {
 
             file_path = g_strdup_printf("%s/%s", kpatch_dir, de->d_name);
-            if (g_lstat(file_path, &sb) < 0) {
+            if (!virFileExists(file_path)) {
                 virReportSystemError(errno, _("Cannot access '%s'"),
                                     file_path);
                 VIR_DIR_CLOSE(dh);
@@ -289,7 +290,7 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
         }
         VIR_DIR_CLOSE(dh);
 
-        if (qemuDomainHotpatchApply(vm, file_path) == NULL) {
+        if ((output = qemuDomainHotpatchApply(vm, file_path)) == NULL) {
             virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                             _("failed to apply the hotpatch."));
             return NULL;
@@ -298,6 +299,7 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
 
     /* unload the hotpatch which are not listed in Patch.conf */
     for (i = 0; applied_patches[i] != NULL; i++) {
+        g_autofree char *output = NULL;
         const char *patch_id = NULL;
         bool is_need_unload = true;
 
@@ -305,6 +307,8 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
             continue;
 
         patch_id = strstr(applied_patches[i], ":") + 1;
+        if(!patch_id)
+            continue;
         virSkipSpaces(&patch_id);
 
         for (j = 0; lines[j] != NULL; j++) {
@@ -315,12 +319,12 @@ qemuDomainHotpatchAutoload(virDomainObjPtr vm, char *hotpatch_path)
                 break;
             }
         }
-        if (is_need_unload == true)
-            if (qemuDomainHotpatchUnapply(vm, patch_id) == NULL) {
+        if (is_need_unload)
+            if ((output = qemuDomainHotpatchUnapply(vm, patch_id)) == NULL) {
                 virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                                 _("failed to unapply the hotpatch."));
                 return NULL;
-        }
+            }
     }
 
     ret = g_strdup_printf("Hotpatch autoload successfully.\n");
