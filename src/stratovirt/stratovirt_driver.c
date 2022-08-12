@@ -294,6 +294,114 @@ static virDomainPtr stratovirtDomainCreateXML(virConnectPtr conn,
     return dom;
 }
 
+static int stratovirtDomainSuspend(virDomainPtr dom)
+{
+    virStratoVirtDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+    int ret = -1;
+    stratovirtDomainObjPrivatePtr priv;
+    virDomainPausedReason reason;
+    int state;
+    g_autoptr(virStratoVirtDriverConfig) cfg = virStratoVirtDriverGetConfig(driver);
+
+    if (!(vm = stratovirtDomainObjFromDomain(dom)))
+        return -1;
+
+    if (virDomainSuspendEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    priv = vm->privateData;
+
+    if (stratovirtDom.stratovirtDomainObjBeginJob(driver, vm, 3) < 0)
+        goto cleanup;
+
+    if (virDomainObjCheckActive(vm) < 0)
+        goto endjob;
+
+    if (priv->job.asyncJob == 1)
+        reason = VIR_DOMAIN_PAUSED_MIGRATION;
+    else if (priv->job.asyncJob == 5)
+        reason = VIR_DOMAIN_PAUSED_SNAPSHOT;
+    else
+        reason = VIR_DOMAIN_PAUSED_USER;
+
+    state = virDomainObjGetState(vm, NULL);
+    if (state == VIR_DOMAIN_PMSUSPENDED) {
+        virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("domain is pmsuspended"));
+        goto endjob;
+    } else if (state != VIR_DOMAIN_PAUSED) {
+        if (stratovirtPro.stratovirtProcessStopCPUs(driver, vm, reason, 0) < 0)
+            goto endjob;
+    }
+    if (virDomainObjSave(vm, driver->xmlopt, cfg->stateDir) < 0)
+        goto endjob;
+
+    ret = 0;
+
+endjob:
+    stratovirtDom.stratovirtDomainObjEndJob(driver, vm);
+
+cleanup:
+    virDomainObjEndAPI(&vm);
+
+    return ret;
+}
+
+static int stratovirtDomainResume(virDomainPtr dom)
+{
+    virStratoVirtDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+    int ret = -1;
+    int state;
+    int reason;
+    g_autoptr(virStratoVirtDriverConfig) cfg = virStratoVirtDriverGetConfig(driver);
+
+    if (!(vm = stratovirtDomainObjFromDomain(dom)))
+        return -1;
+
+    if (virDomainResumeEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    if (stratovirtDom.stratovirtDomainObjBeginJob(driver, vm, 4) < 0)
+        goto cleanup;
+
+    if (virDomainObjCheckActive(vm) < 0)
+        goto endjob;
+
+    state = virDomainObjGetState(vm, &reason);
+    if (state == VIR_DOMAIN_PMSUSPENDED) {
+        virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("domain is pmsuspended"));
+        goto endjob;
+    } else if (state == VIR_DOMAIN_RUNNING) {
+        virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("domain is already running"));
+        goto endjob;
+    } else if ((state == VIR_DOMAIN_CRASHED &&
+                reason == VIR_DOMAIN_CRASHED_PANICKED) ||
+                state == VIR_DOMAIN_PAUSED) {
+        if (stratovirtPro.stratovirtProcessStartCPUs(driver, vm,
+                                 VIR_DOMAIN_RUNNING_UNPAUSED,
+                                 0) < 0) {
+            if (virGetLastErrorCode() == VIR_ERR_OK)
+                virReportError(VIR_ERR_OPERATION_FAILED,
+                               "%s", _("resume operation failed"));
+            goto endjob;
+        }
+    }
+    if (virDomainObjSave(vm, driver->xmlopt, cfg->stateDir) < 0)
+        goto endjob;
+    ret = 0;
+
+ endjob:
+    stratovirtDom.stratovirtDomainObjEndJob(driver, vm);
+
+ cleanup:
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
 static int
 stratovirtDomainDestroyFlags(virDomainPtr dom,
                              unsigned int flags)
@@ -366,6 +474,137 @@ stratovirtDomainDestroyFlags(virDomainPtr dom,
 static int stratovirtDomainDestroy(virDomainPtr dom)
 {
     return stratovirtDomainDestroyFlags(dom, 0);
+}
+
+static int
+stratovirtDomainGetState(virDomainPtr dom,
+                   int *state,
+                   int *reason,
+                   unsigned int flags)
+{
+    virDomainObjPtr vm;
+    int ret = -1;
+
+    virCheckFlags(0, -1);
+
+    if (!(vm = stratovirtDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    if (virDomainGetStateEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    *state = virDomainObjGetState(vm, reason);
+    ret = 0;
+
+ cleanup:
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
+static int
+stratovirtGetProcessInfo(unsigned long long *cpuTime, int *lastCpu, long *vm_rss,
+                   pid_t pid, int tid)
+{
+    g_autofree char *proc = NULL;
+    FILE *pidinfo;
+    unsigned long long usertime = 0, systime = 0;
+    long rss = 0;
+    int cpu = 0;
+
+    /* In general, we cannot assume pid_t fits in int; but /proc parsing
+     * is specific to Linux where int works fine.  */
+    if (tid)
+        proc = g_strdup_printf("/proc/%d/task/%d/stat", (int)pid, tid);
+    else
+        proc = g_strdup_printf("/proc/%d/stat", (int)pid);
+    if (!proc)
+        return -1;
+
+    pidinfo = fopen(proc, "r");
+
+    /* See 'man proc' for information about what all these fields are. We're
+     * only interested in a very few of them */
+    if (!pidinfo ||
+        fscanf(pidinfo,
+               /* pid -> stime */
+               "%*d (%*[^)]) %*c %*d %*d %*d %*d %*d %*u %*u %*u %*u %*u %llu %llu"
+               /* cutime -> endcode */
+               "%*d %*d %*d %*d %*d %*d %*u %*u %ld %*u %*u %*u"
+               /* startstack -> processor */
+               "%*u %*u %*u %*u %*u %*u %*u %*u %*u %*u %*d %d",
+               &usertime, &systime, &rss, &cpu) != 4) {
+        VIR_WARN("cannot parse process status data");
+    }
+
+    if (cpuTime)
+        *cpuTime = 1000ull * 1000ull * 1000ull * (usertime + systime)
+            / (unsigned long long)sysconf(_SC_CLK_TCK);
+    if (lastCpu)
+        *lastCpu = cpu;
+
+    if (vm_rss)
+        *vm_rss = rss * virGetSystemPageSizeKB();
+
+
+    VIR_DEBUG("Got status for %d/%d user=%llu sys=%llu cpu=%d rss=%ld",
+              (int)pid, tid, usertime, systime, cpu, rss);
+
+    VIR_FORCE_FCLOSE(pidinfo);
+
+    return 0;
+}
+
+static int
+stratovirtDomainGetInfo(virDomainPtr dom,
+                  virDomainInfoPtr info)
+{
+    unsigned long long maxmem;
+    virDomainObjPtr vm;
+    int ret = -1;
+
+    if (!(vm = stratovirtDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    if (virDomainGetInfoEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    stratovirtDomainUpdateCurrentMemorySize(vm);
+
+    memset(info, 0, sizeof(*info));
+
+    info->state = virDomainObjGetState(vm, NULL);
+
+    maxmem = virDomainDefGetMemoryTotal(vm->def);
+    if (VIR_ASSIGN_IS_OVERFLOW(info->maxMem, maxmem)) {
+        virReportError(VIR_ERR_OVERFLOW, "%s",
+                       _("Initial memory size too large"));
+        goto cleanup;
+    }
+
+    if (VIR_ASSIGN_IS_OVERFLOW(info->memory, vm->def->mem.cur_balloon)) {
+        virReportError(VIR_ERR_OVERFLOW, "%s",
+                       _("Current memory size too large"));
+        goto cleanup;
+    }
+
+    if (virDomainObjIsActive(vm)) {
+        if (stratovirtGetProcessInfo(&(info->cpuTime), NULL, NULL, vm->pid, 0) < 0) {
+            virReportError(VIR_ERR_OPERATION_FAILED, "%s",
+                           _("cannot read cputime for domain"));
+            goto cleanup;
+        }
+    }
+
+    if (VIR_ASSIGN_IS_OVERFLOW(info->nrVirtCpu, virDomainDefGetVcpus(vm->def))) {
+        virReportError(VIR_ERR_OVERFLOW, "%s", _("cpu count too large"));
+        goto cleanup;
+    }
+
+    ret = 0;
+
+ cleanup:
+    virDomainObjEndAPI(&vm);
+    return ret;
 }
 
 static virDomainPtr stratovirtDomainLookupByID(virConnectPtr conn,
@@ -920,6 +1159,10 @@ static virHypervisorDriver stratovirtHypervisorDriver = {
     .connectListAllDomains = stratovirtConnectListAllDomains, /* 2.1.0 */
     .connectGetCapabilities = stratovirtConnectGetCapabilities, /* 2.1.0 */
     .domainCreateXML = stratovirtDomainCreateXML, /* 2.1.0*/
+    .domainSuspend = stratovirtDomainSuspend, /* 2.1.0*/
+    .domainResume = stratovirtDomainResume, /* 2.1.0*/
+    .domainGetState = stratovirtDomainGetState, /* 2.1.0*/
+    .domainGetInfo = stratovirtDomainGetInfo, /* 2.1.0*/
     .domainLookupByID = stratovirtDomainLookupByID, /* 2.1.0*/
     .domainLookupByUUID = stratovirtDomainLookupByUUID, /* 2.1.0*/
     .domainLookupByName = stratovirtDomainLookupByName, /* 2.1.0*/
