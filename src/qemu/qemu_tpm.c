@@ -269,7 +269,7 @@ qemuTPMSetupEncryption(const unsigned char *secretuuid,
                                  &secret, &secret_len) < 0)
         return -1;
 
-    *fd = ivirCommandSetSendBuffer(cmd, g_steal_pointer(&secret), secret_len);
+    fd = ivirCommandSetSendBuffer(cmd, g_steal_pointer(&secret), secret_len);
     return 0;
 }
 
