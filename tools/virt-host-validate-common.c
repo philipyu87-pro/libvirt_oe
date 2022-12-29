@@ -390,12 +390,22 @@ int virHostValidateIOMMU(const char *hvname,
             return VIR_HOST_VALIDATE_FAILURE(VIR_HOST_VALIDATE_NOTE);
         }
         virHostMsgPass();
+    } else if (ARCH_ARCH_IS_ARM(arch)) {
+        if access("/sys/bus/platform/drivers/arm-smmu", F_OK) &&
+            access("/sys/bus/platform/drivers/arm-smmu-v3", F_OK) {
+            virHostMsgFail(level,
+                           "No SMMU or SMMUv3 found, "
+                           "maybe not supported by this hardware platform");
+            return VIR_HOST_VALIDATE_FAILURE(VIR_HOST_VALIDATE_NOTE);
+        }
+        virHostMsgPass();
+        bootarg = "iommu.passthrough=1";
+
     } else {
         virHostMsgFail(level,
                        "Unknown if this platform has IOMMU support");
         return VIR_HOST_VALIDATE_FAILURE(level);
     }
-
 
     /* We can only check on newer kernels with iommu groups & vfio */
     if (stat("/sys/kernel/iommu_groups", &sb) < 0)
@@ -406,12 +416,20 @@ int virHostValidateIOMMU(const char *hvname,
 
     virHostMsgCheck(hvname, "%s", _("if IOMMU is enabled by kernel"));
     if (sb.st_nlink <= 2) {
-        if (bootarg)
+        if (!bootarg) {
+            virHostMsgFail(level, "IOMMU capability not compiled into kernel.");
+            return VIR_HOST_VALIDATE_FAILURE(level);
+        }
+
+        if (ARCH_IS_ARM(arch))
+            virHostMsgFail(level,
+                           "IOMMU appears to be disabled in BIOS. "
+                           "Check BIOS and "
+                           "add %s to kernel cmdline arguments", bootarg);
+        else
             virHostMsgFail(level,
                            "IOMMU appears to be disabled in kernel. "
                            "Add %s to kernel cmdline arguments", bootarg);
-        else
-            virHostMsgFail(level, "IOMMU capability not compiled into kernel.");
         return VIR_HOST_VALIDATE_FAILURE(level);
     }
     virHostMsgPass();
