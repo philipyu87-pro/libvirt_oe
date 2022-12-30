@@ -339,6 +339,8 @@ int virHostValidateIOMMU(const char *hvname,
     DIR *dir;
     int rc;
 
+    virHostMsgCheck(hvname, "%s", _("for device assignment IOMMU support"));
+
     flags = virHostValidateGetCPUFlags();
 
     if (flags && virBitmapIsBitSet(flags, VIR_HOST_VALIDATE_CPU_FLAG_VMX))
@@ -349,7 +351,6 @@ int virHostValidateIOMMU(const char *hvname,
     virBitmapFree(flags);
 
     if (isIntel) {
-        virHostMsgCheck(hvname, "%s", _("for device assignment IOMMU support"));
         if (access("/sys/firmware/acpi/tables/DMAR", F_OK) == 0) {
             virHostMsgPass();
             bootarg = "intel_iommu=on";
@@ -361,7 +362,6 @@ int virHostValidateIOMMU(const char *hvname,
             return -1;
         }
     } else if (isAMD) {
-        virHostMsgCheck(hvname, "%s", _("for device assignment IOMMU support"));
         if (access("/sys/firmware/acpi/tables/IVRS", F_OK) == 0) {
             virHostMsgPass();
             bootarg = "iommu=pt iommu=1";
@@ -373,7 +373,7 @@ int virHostValidateIOMMU(const char *hvname,
             return -1;
         }
     } else if (ARCH_IS_PPC64(arch)) {
-        /* Empty Block */
+        virHostMsgPass();
     } else if (ARCH_IS_S390(arch)) {
         /* On s390x, we skip the IOMMU check if there are no PCI
          * devices (which is quite usual on s390x). If there are
@@ -385,12 +385,21 @@ int virHostValidateIOMMU(const char *hvname,
         VIR_DIR_CLOSE(dir);
         if (rc <= 0)
             return 0;
+    } else if (ARCH_IS_ARM(arch)) {
+        if access("/sys/bus/platform/drivers/arm-smmu", F_OK) &&
+            access("/sys/bus/platform/drivers/arm-smmu-v3", F_OK) {
+                virHostMsgFail(level,
+                        "No SMMU or SMMUv3 found, "
+                        "maybe not supported by this hardware platform");
+                return -1;
+            }   
+        virHostMsgPass();
+        bootarg = "iommu.passthrough=1";
     } else {
         virHostMsgFail(level,
                        "Unknown if this platform has IOMMU support");
         return -1;
     }
-
 
     /* We can only check on newer kernels with iommu groups & vfio */
     if (stat("/sys/kernel/iommu_groups", &sb) < 0)
@@ -402,9 +411,15 @@ int virHostValidateIOMMU(const char *hvname,
     virHostMsgCheck(hvname, "%s", _("if IOMMU is enabled by kernel"));
     if (sb.st_nlink <= 2) {
         if (bootarg)
-            virHostMsgFail(level,
-                           "IOMMU appears to be disabled in kernel. "
-                           "Add %s to kernel cmdline arguments", bootarg);
+            if (ARCH_IS_ARM(arch))
+                virHostMsgFail(level,
+                        "IOMMU appears to be disabled in BIOS. "
+                        "Check BIOS and "
+                        "add %s to kernel cmdline arguments", bootarg);
+            else
+                virHostMsgFail(level,
+                        "IOMMU appears to be disabled in kernel. "
+                        "Add %s to kernel cmdline arguments", bootarg);
         else
             virHostMsgFail(level, "IOMMU capability not compiled into kernel.");
         return -1;
