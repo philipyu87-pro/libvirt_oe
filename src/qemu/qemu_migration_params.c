@@ -95,6 +95,7 @@ VIR_ENUM_IMPL(qemuMigrationCapability,
 VIR_ENUM_DECL(qemuMigrationParam);
 VIR_ENUM_IMPL(qemuMigrationParam,
               QEMU_MIGRATION_PARAM_LAST,
+              "compress-method",
               "compress-level",
               "compress-threads",
               "decompress-threads",
@@ -201,9 +202,14 @@ static const qemuMigrationParamsTPMapItem qemuMigrationParamsTPMap[] = {
     {.typedParam = VIR_MIGRATE_PARAM_TLS_DESTINATION,
      .param = QEMU_MIGRATION_PARAM_TLS_HOSTNAME,
      .party = QEMU_MIGRATION_SOURCE},
+
+    {.typedParam = VIR_MIGRATE_PARAM_COMPRESSION_ALGORITHM,
+     .param = QEMU_MIGRATION_PARAM_COMPRESS_METHOD,
+     .party = QEMU_MIGRATION_SOURCE | QEMU_MIGRATION_DESTINATION},
 };
 
 static const qemuMigrationParamType qemuMigrationParamTypes[] = {
+    [QEMU_MIGRATION_PARAM_COMPRESS_METHOD] = QEMU_MIGRATION_PARAM_TYPE_STRING,
     [QEMU_MIGRATION_PARAM_COMPRESS_LEVEL] = QEMU_MIGRATION_PARAM_TYPE_INT,
     [QEMU_MIGRATION_PARAM_COMPRESS_THREADS] = QEMU_MIGRATION_PARAM_TYPE_INT,
     [QEMU_MIGRATION_PARAM_DECOMPRESS_THREADS] = QEMU_MIGRATION_PARAM_TYPE_INT,

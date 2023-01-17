@@ -10714,6 +10714,10 @@ static const vshCmdOptDef opts_migrate[] = {
      .type = VSH_OT_STRING,
      .help = N_("override the destination host name used for TLS verification")
     },
+    {.name = "comp-algorithm",
+     .type = VSH_OT_STRING,
+     .help = N_("choose migration compression algorithm")
+    },
     {.name = NULL}
 };
 
@@ -10813,6 +10817,23 @@ doMigrate(void *opaque)
                                         &nparams,
                                         &maxparams,
                                         VIR_MIGRATE_PARAM_COMPRESSION,
+                                        (const char **)val) < 0) {
+            VIR_FREE(val);
+            goto save_error;
+        }
+
+        VIR_FREE(val);
+    }
+
+    if (vshCommandOptStringReq(ctl, cmd, "comp-algorithm", &opt) < 0)
+        goto out;
+    if (opt) {
+        char **val = g_strsplit(opt, ",", 0);
+
+        if (virTypedParamsAddStringList(&params,
+                                        &nparams,
+                                        &maxparams,
+                                        VIR_MIGRATE_PARAM_COMPRESSION_ALGORITHM,
                                         (const char **)val) < 0) {
             VIR_FREE(val);
             goto save_error;
