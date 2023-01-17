@@ -1337,6 +1337,13 @@ typedef enum {
 # define VIR_MIGRATE_PARAM_PARALLEL_CONNECTIONS     "parallel.connections"
 
 /**
+ * VIR_MIGRATE_PARAM_COMPRESSION_ALGORITHM:
+ *
+ * virDomainMigrate* params field:choose compression algorithm,including zlib and zstd.
+ */
+# define VIR_MIGRATE_PARAM_COMPRESSION_ALGORITHM    "compression.algorithm"
+
+/**
  * VIR_MIGRATE_PARAM_TLS_DESTINATION:
  *
  * virDomainMigrate* params field: override the destination host name used for
