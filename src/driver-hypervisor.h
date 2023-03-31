@@ -412,6 +412,11 @@ typedef int
                            unsigned int flags);
 
 typedef int
+(*virDrvDomainPinMigrationThread)(virDomainPtr domain,
+                                  unsigned char *cpumap,
+                                  int maplen);
+
+typedef int
 (*virDrvDomainSetIOThreadParams)(virDomainPtr domain,
                                  unsigned int iothread_id,
                                  virTypedParameterPtr params,
@@ -425,6 +430,10 @@ typedef int
 typedef int
 (*virDrvDomainGetSecurityLabelList)(virDomainPtr domain,
                                     virSecurityLabelPtr* seclabels);
+
+typedef char *
+(*virDrvDomainMigrateGetMigrationPids)(virDomainPtr domain,
+                                       unsigned int flags);
 
 typedef int
 (*virDrvNodeGetSecurityModel)(virConnectPtr conn,
@@ -1664,4 +1673,6 @@ struct _virHypervisorDriver {
     virDrvDomainBackupGetXMLDesc domainBackupGetXMLDesc;
     virDrvDomainHotpatchManage domainHotpatchManage;
     virDrvDomainStartDirtyRateCalc domainStartDirtyRateCalc;
+    virDrvDomainPinMigrationThread domainPinMigrationThread;
+    virDrvDomainMigrateGetMigrationPids domainMigrateGetMigrationPids;
 };

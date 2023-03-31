@@ -1268,6 +1268,11 @@ struct remote_domain_pin_iothread_args {
     unsigned int flags;
 };
 
+struct remote_domain_pin_migration_thread_args {
+    remote_nonnull_domain dom;
+    opaque cpumap<REMOTE_CPUMAP_MAX>; /* (unsigned char *) */
+};
+
 struct remote_domain_add_iothread_args {
     remote_nonnull_domain dom;
     unsigned int iothread_id;
@@ -2422,6 +2427,15 @@ struct remote_domain_migrate_set_compression_cache_args {
     remote_nonnull_domain dom;
     unsigned hyper cacheSize;
     unsigned int flags;
+};
+
+struct remote_domain_migrate_get_migration_pids_args {
+    remote_nonnull_domain dom;
+    unsigned int flags;
+};
+
+struct remote_domain_migrate_get_migration_pids_ret {
+    remote_nonnull_string migrationPids;
 };
 
 struct remote_domain_migrate_set_max_speed_args {
@@ -6698,5 +6712,17 @@ enum remote_procedure {
      * @generate: both
      * @acl: domain:read
      */
-    REMOTE_PROC_DOMAIN_HOTPATCH_MANAGE = 800
+    REMOTE_PROC_DOMAIN_HOTPATCH_MANAGE = 800,
+
+    /**
+     * @generate: both
+     * @acl: domain:migrate
+     */
+    REMOTE_PROC_DOMAIN_MIGRATE_GET_MIGRATION_PIDS = 801,
+
+    /**
+     * @generate: both
+     * @acl: domain:write
+     */
+    REMOTE_PROC_DOMAIN_PIN_MIGRATION_THREAD = 802
 };
