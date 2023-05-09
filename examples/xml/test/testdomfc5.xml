@@ -4,7 +4,7 @@
   <cpu mode='custom'>
     <model>Deprecated-Test</model>
     <vendor>Libvirt</vendor>
-    <topology sockets='1' dies='1' cores='4' threads='1'/>
+    <topology sockets='1' dies='1' clusters='1' cores='4' threads='1'/>
   </cpu>
   <os>
     <type>hvm</type>
