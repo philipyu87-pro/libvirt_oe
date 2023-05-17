@@ -571,6 +571,7 @@ virCPUDefParseXML(xmlXPathContextPtr ctxt,
                                   VIR_XML_PROP_NONZERO,
                                   &def->dies, 1) < 0) {
             return -1;
+        }
 
         if (virXMLPropUIntDefault(topology, "clusters", 10,
                                   VIR_XML_PROP_NONZERO,
