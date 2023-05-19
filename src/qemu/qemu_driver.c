@@ -6024,6 +6024,37 @@ static char
 }
 
 
+static char *
+qemuDomainMigrateGetMigrationMultiFdPids(virDomainPtr dom,
+                                         unsigned int flags)
+{
+    char *ret = NULL;
+    virDomainObjPtr vm = NULL;
+    qemuDomainObjPrivatePtr priv = NULL;
+
+    virCheckFlags(0, NULL);
+
+    vm = qemuDomainObjFromDomain(dom);
+    if (!vm)
+        goto cleanup;
+
+    if (virDomainMigrateGetMigrationMultiFdPidsEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    priv = vm->privateData;
+
+    if (priv->migrationMultiFdPids) {
+        ret = g_strdup(priv->migrationMultiFdPids);
+        if (!ret)
+            VIR_ERROR(_("failed to strdup MultiFdPids"));
+    }
+
+cleanup:
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
+
 static int
 qemuDomainPinMigrationThread(virDomainPtr dom,
                       unsigned char *cpumap,
@@ -6039,6 +6070,8 @@ qemuDomainPinMigrationThread(virDomainPtr dom,
     qemuDomainObjPrivatePtr priv;
     int migration_id = 0;
     virDomainMigrationIDDefPtr migration = NULL;
+    char **multiFdPids = NULL;
+    unsigned int multiFdIndex = 0;
 
     cfg = virQEMUDriverGetConfig(driver);
 
@@ -6097,6 +6130,23 @@ qemuDomainPinMigrationThread(virDomainPtr dom,
        }
     }
 
+    /*
+     * set migration multiFd thread affinity
+     */
+    if (priv->migrationMultiFdPids != NULL && pcpumap) {
+        multiFdPids = virStringSplit(priv->migrationMultiFdPids, "/",
+                                     priv->migrationMultiFdCount);
+        for (multiFdIndex = 0; multiFdIndex < (priv->migrationMultiFdCount); multiFdIndex++) {
+            if (virStrToLong_i(multiFdPids[multiFdIndex], NULL, 10, &(migration->thread_id)) != 0) {
+                VIR_ERROR(_("migrationMultiFdPids trans failure, migrationMultiFdPid = %s"),
+                          multiFdPids[multiFdIndex]);
+                goto endjob;
+            }
+            if (virProcessSetAffinity(migration->thread_id, pcpumap) < 0)
+                goto endjob;
+        }
+    }
+
     ret = 0;
     goto endjob;
 
@@ -6113,6 +6163,7 @@ qemuDomainPinMigrationThread(virDomainPtr dom,
     virDomainObjEndAPI(&vm);
     virObjectUnref(caps);
     virObjectUnref(cfg);
+    virStringListFree(multiFdPids);
     return ret;
 }
 
@@ -23736,6 +23787,7 @@ static virHypervisorDriver qemuHypervisorDriver = {
     .domainStartDirtyRateCalc = qemuDomainStartDirtyRateCalc, /* 6.2.0 */
     .domainPinMigrationThread = qemuDomainPinMigrationThread, /* 6.2.0 */
     .domainMigrateGetMigrationPids = qemuDomainMigrateGetMigrationPids, /* 6.2.0 */
+    .domainMigrateGetMigrationMultiFdPids = qemuDomainMigrateGetMigrationMultiFdPids, /* 6.2.0 */
 };
 
 

@@ -14564,6 +14564,41 @@ cmdPinMigrationThread(vshControl *ctl, const vshCmd *cmd)
     return true;
 }
 
+static const vshCmdInfo info_get_migration_multifd_pids[] = {
+    {.name = "help",
+     .data = N_("Get migration multifd pids")
+    },
+    {.name = "desc",
+     .data = N_("Get migration multifd pids")
+    },
+    {.name = NULL}
+};
+
+static const vshCmdOptDef opts_get_migration_multifd_pids[] = {
+    VIRSH_COMMON_OPT_DOMAIN_FULL(VIR_CONNECT_LIST_DOMAINS_ACTIVE),
+    {.name = NULL}
+};
+
+static bool
+cmdGetMigrationMultifdPids(vshControl *ctl, const vshCmd *cmd)
+{
+    g_autoptr(virshDomain) dom = NULL;
+    const unsigned int flags = 0;
+    char *multiPids;
+
+    if (!(dom = virshCommandOptDomain(ctl, cmd, NULL)))
+        return false;
+
+    if (!(multiPids = virDomainMigrateGetMigrationMultiFdPids(dom, flags))) {
+        vshError(ctl, "%s", _("failed to get multifd pids."));
+        return false;
+    } else {
+        vshPrint(ctl, "%s: %s", _("the multifd pid is"), multiPids);
+    }
+
+    return true;
+}
+
 const vshCmdDef domManagementCmds[] = {
     {.name = "attach-device",
      .handler = cmdAttachDevice,
@@ -15213,6 +15248,12 @@ const vshCmdDef domManagementCmds[] = {
      .handler = cmdPinMigrationThread,
      .opts = opts_pin_migration_thread,
      .info = info_pin_migration_thread,
+     .flags = 0
+    },
+    {.name = "get-migration-multifd-pids",
+     .handler = cmdGetMigrationMultifdPids,
+     .opts = opts_get_migration_multifd_pids,
+     .info = info_get_migration_multifd_pids,
      .flags = 0
     },
     {.name = NULL}

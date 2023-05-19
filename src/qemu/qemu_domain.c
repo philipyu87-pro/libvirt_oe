@@ -2324,6 +2324,9 @@ qemuDomainObjPrivateFree(void *data)
     VIR_FREE(priv->origname);
     VIR_FREE(priv->migrationPids);
     VIR_FREE(priv->migrationThreadPinList);
+    VIR_FREE(priv->migrationMultiFdPids);
+    priv->migrationMultiFdPids = NULL;
+    priv->migrationMultiFdCount = 0;
     virBitmapFree(priv->pcpumap);
 
     VIR_FREE(priv->migrationMultiFdPids);

@@ -435,6 +435,10 @@ typedef char *
 (*virDrvDomainMigrateGetMigrationPids)(virDomainPtr domain,
                                        unsigned int flags);
 
+typedef char *
+(*virDrvDomainMigrateGetMigrationMultiFdPids)(virDomainPtr domain,
+                                              unsigned int flags);
+
 typedef int
 (*virDrvNodeGetSecurityModel)(virConnectPtr conn,
                               virSecurityModelPtr secmodel);
@@ -1675,4 +1679,5 @@ struct _virHypervisorDriver {
     virDrvDomainStartDirtyRateCalc domainStartDirtyRateCalc;
     virDrvDomainPinMigrationThread domainPinMigrationThread;
     virDrvDomainMigrateGetMigrationPids domainMigrateGetMigrationPids;
+    virDrvDomainMigrateGetMigrationMultiFdPids domainMigrateGetMigrationMultiFdPids;
 };

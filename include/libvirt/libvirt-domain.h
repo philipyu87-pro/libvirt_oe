@@ -5072,4 +5072,6 @@ int virDomainStartDirtyRateCalc(virDomainPtr domain,
 char *virDomainMigrateGetMigrationPids(virDomainPtr domain,
                                        unsigned int flags);
 
+char *virDomainMigrateGetMigrationMultiFdPids(virDomainPtr domain,
+                                              unsigned int flags);
 #endif /* LIBVIRT_DOMAIN_H */

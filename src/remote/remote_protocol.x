@@ -2438,6 +2438,15 @@ struct remote_domain_migrate_get_migration_pids_ret {
     remote_nonnull_string migrationPids;
 };
 
+struct remote_domain_migrate_get_migration_multi_fd_pids_args {
+    remote_nonnull_domain dom;
+    unsigned int flags;
+};
+
+struct remote_domain_migrate_get_migration_multi_fd_pids_ret {
+    remote_nonnull_string migrationMultiFdPids;
+};
+
 struct remote_domain_migrate_set_max_speed_args {
     remote_nonnull_domain dom;
     unsigned hyper bandwidth;
@@ -6724,5 +6733,11 @@ enum remote_procedure {
      * @generate: both
      * @acl: domain:write
      */
-    REMOTE_PROC_DOMAIN_PIN_MIGRATION_THREAD = 802
+    REMOTE_PROC_DOMAIN_PIN_MIGRATION_THREAD = 802,
+
+    /**
+     * @generate: both
+     * @acl: domain:migrate
+     */
+    REMOTE_PROC_DOMAIN_MIGRATE_GET_MIGRATION_MULTI_FD_PIDS = 803
 };

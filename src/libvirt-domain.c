@@ -12969,3 +12969,41 @@ virDomainMigrateGetMigrationPids(virDomainPtr domain,
     virDispatchError(domain->conn);
     return NULL;
 }
+
+
+/*
+ * virDomainMigrateGetMigrationMultiFdPids:
+ * @domain: pointer to domain object
+ * @flags: extra flags; not used yet, so callers should always pass 0
+ *
+ * Get multifd thread pid.
+ *
+ * Returns the multifd1 and multifd2 pids which must be freed by the caller, or
+ * NULL if there was an error.
+ */
+char *
+virDomainMigrateGetMigrationMultiFdPids(virDomainPtr domain,
+                                        unsigned int flags)
+{
+    virConnectPtr conn;
+    VIR_DOMAIN_DEBUG(domain, "MultiFd pids flags=%x", flags);
+    virResetLastError();
+    virCheckDomainReturn(domain, NULL);
+    conn = domain->conn;
+
+    virCheckReadOnlyGoto(domain->conn->flags, error);
+
+    if (conn->driver->domainMigrateGetMigrationMultiFdPids) {
+        char *ret;
+        ret = conn->driver->domainMigrateGetMigrationMultiFdPids(domain, flags);
+        if (!ret)
+            goto error;
+        return ret;
+    }
+
+    virReportUnsupportedError();
+
+ error:
+    virDispatchError(domain->conn);
+    return NULL;
+}

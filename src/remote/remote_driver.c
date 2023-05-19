@@ -8688,6 +8688,7 @@ static virHypervisorDriver hypervisor_driver = {
     .domainStartDirtyRateCalc = remoteDomainStartDirtyRateCalc, /* 6.2.0 */
     .domainPinMigrationThread = remoteDomainPinMigrationThread, /* 6.2.0 */
     .domainMigrateGetMigrationPids = remoteDomainMigrateGetMigrationPids, /* 6.2.0 */
+    .domainMigrateGetMigrationMultiFdPids = remoteDomainMigrateGetMigrationMultiFdPids, /* 6.2.0 */
 };
 
 static virNetworkDriver network_driver = {

@@ -878,6 +878,7 @@ LIBVIRT_6.2.0 {
         virDomainHotpatchManage;
         virDomainStartDirtyRateCalc;
         virDomainMigrateGetMigrationPids;
+        virDomainMigrateGetMigrationMultiFdPids;
         virDomainPinMigrationThread;
 } LIBVIRT_6.0.0;
 # .... define new API here using predicted next version number ....
