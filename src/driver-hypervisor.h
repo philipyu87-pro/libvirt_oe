@@ -1398,6 +1398,9 @@ typedef int
 (*virDrvDomainStartDirtyRateCalc)(virDomainPtr domain,
                                   int seconds,
                                   unsigned int flags);
+typedef int
+(*virDrvDomainSetMigrateMode)(virDomainPtr domain,
+                             int mode);
 
 typedef struct _virHypervisorDriver virHypervisorDriver;
 typedef virHypervisorDriver *virHypervisorDriverPtr;
@@ -1664,4 +1667,5 @@ struct _virHypervisorDriver {
     virDrvDomainBackupGetXMLDesc domainBackupGetXMLDesc;
     virDrvDomainHotpatchManage domainHotpatchManage;
     virDrvDomainStartDirtyRateCalc domainStartDirtyRateCalc;
+    virDrvDomainSetMigrateMode domainSetMigrateMode;
 };

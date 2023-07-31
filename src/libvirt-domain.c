@@ -12869,3 +12869,40 @@ virDomainStartDirtyRateCalc(virDomainPtr domain,
     virDispatchError(conn);
     return -1;
 }
+
+/**
+* virDomainSetMigrateMode:
+* @domain: a domain object
+* @mode: vm migrate mode
+*
+* set migrate mode.
+*
+* Returns 0 in case of success, -1 otherwise.
+*/
+int
+virDomainSetMigrateMode(virDomainPtr domain,
+                       int mode)
+{
+    virConnectPtr conn;
+    VIR_DOMAIN_DEBUG(domain, "mode=%d", mode);
+
+    virResetLastError();
+
+    virCheckDomainReturn(domain, -1);
+    conn = domain->conn;
+
+    virCheckReadOnlyGoto(conn->flags, error);
+
+    if(conn->driver->domainSetMigrateMode) {
+        int ret;
+        ret = conn->driver->domainSetMigrateMode(domain, mode);
+        if (ret < 0)
+            goto error;
+        return ret;
+    }
+    virReportUnsupportedError();
+
+ error:
+    virDispatchError(conn);
+    return -1;
+}

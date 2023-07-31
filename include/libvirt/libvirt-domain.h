@@ -5065,4 +5065,21 @@ int virDomainStartDirtyRateCalc(virDomainPtr domain,
                                 int seconds,
                                 unsigned int flags);
 
+/**
+  * virDomainMigrateMode:
+  *
+  * vm next migrate use mode.
+  */
+typedef enum {
+    VIR_DOMAIN_MIGRATEMODE_NORMAL = 0,
+    VIR_DOMAIN_MIGRATEMODE_CPR_EXEC = 1,
+
+#ifdef VIR_ENUM_SENTINELS
+    VIR_DOMAIN_MIGRATEMODE_LAST
+#endif
+} virDomainMigrateMode;
+
+int virDomainSetMigrateMode(virDomainPtr domain,
+                          int mode);
+
 #endif /* LIBVIRT_DOMAIN_H */
