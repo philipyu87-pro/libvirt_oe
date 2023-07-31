@@ -14471,6 +14471,58 @@ cmdDomDirtyRateCalc(vshControl *ctl, const vshCmd *cmd)
     return ret;
 }
 
+static const vshCmdInfo info_migrate_setmigmode[] = {
+     {.name = "help",
+      .data = N_("set migrate mode")
+     },
+     {.name = "desc",
+      .data = N_("set migrate mode before migrate"
+                "value maybe cpr-exec, normal")
+     },
+     {.name = NULL}
+};
+
+static const vshCmdOptDef opts_migrate_setmigmode[] = {
+     VIRSH_COMMON_OPT_DOMAIN_FULL(0),
+     {.name = "migmode",
+      .type = VSH_OT_DATA,
+      .flags = VSH_OFLAG_REQ,
+      .help = N_("migrate mode,choose from <normal> and <cpr-exec>")
+     },
+     {.name = NULL}
+};
+
+VIR_ENUM_DECL(virDomainMigrateMode);
+VIR_ENUM_IMPL(virDomainMigrateMode,
+             VIR_DOMAIN_MIGRATEMODE_LAST,
+             "normal",
+             "cpr-exec");
+
+static bool
+cmdMigrateSetMigMode(vshControl *ctl,
+                    const vshCmd *cmd)
+{
+    g_autoptr(virshDomain) dom = NULL;
+    const char *migmodestr = NULL;
+    int mode = -1;
+    int ret = -1;
+
+    if (!(dom = virshCommandOptDomain(ctl, cmd, NULL)))
+        return false;
+
+    if (vshCommandOptStringReq(ctl, cmd, "migmode", &migmodestr) < 0)
+        return false;
+
+    if (migmodestr)
+        mode = virDomainMigrateModeTypeFromString(migmodestr);
+
+    if ((ret = virDomainSetMigrateMode(dom, mode))) {
+        vshError(ctl, "%s", _("set migrate mode fail, maybe mode not exists"));
+        return false;
+    }
+
+    return true;
+}
 
 const vshCmdDef domManagementCmds[] = {
     {.name = "attach-device",
@@ -15109,6 +15161,12 @@ const vshCmdDef domManagementCmds[] = {
      .handler = cmdDomDirtyRateCalc,
      .opts = opts_domdirtyrate_calc,
      .info = info_domdirtyrate_calc,
+     .flags = 0
+    },
+    {.name = "migrate-setmigmode",
+     .handler = cmdMigrateSetMigMode,
+     .opts = opts_migrate_setmigmode,
+     .info = info_migrate_setmigmode,
      .flags = 0
     },
     {.name = NULL}
