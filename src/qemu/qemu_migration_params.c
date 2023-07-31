@@ -936,7 +936,7 @@ qemuMigrationParamsApply(virQEMUDriverPtr driver,
  * Enables and sets the migration parameter @param in @migrParams. Returns 0 on
  * success and -1 on error. Libvirt error is reported.
  */
-static int
+int
 qemuMigrationParamsSetString(qemuMigrationParamsPtr migParams,
                              qemuMigrationParam param,
                              const char *value)
