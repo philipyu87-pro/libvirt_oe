@@ -23368,6 +23368,60 @@ qemuDomainStartDirtyRateCalc(virDomainPtr dom,
     return ret;
 }
 
+static int
+qemuDomainSetMigrateMode(virDomainPtr dom,
+                       int mode)
+{
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+    g_autoptr(qemuMigrationParams)migParams = NULL;
+    int ret = -1;
+
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    if (virDomainSetMigrateModeEnsureACL(dom->conn, vm->def) < 0)
+       goto cleanup;
+
+    if (qemuDomainObjBeginJob(driver, vm, QEMU_JOB_MIGRATION_OP) < 0)
+        goto cleanup;
+
+    if (virDomainObjCheckActive(vm) < 0)
+       goto endjob;
+
+    if (!(migParams = qemuMigrationParamsNew()))
+        goto endjob;
+
+    switch (mode){
+        case VIR_DOMAIN_MIGRATEMODE_NORMAL:
+            qemuMigrationParamsSetString(migParams, QEMU_MIGRATION_PARAM_MIGRATE_MODE, "normal");
+            break;
+
+        case VIR_DOMAIN_MIGRATEMODE_CPR_EXEC:
+            qemuMigrationParamsSetString(migParams, QEMU_MIGRATION_PARAM_MIGRATE_MODE, "cpr-exec");
+            break;
+
+        default:
+            virReportError(VIR_ERR_OPERATION_INVALID, "%s",
+                             _("Unknow migrate mode"));
+            goto endjob;
+       }
+
+    if (qemuMigrationParamsApply(driver, vm, QEMU_ASYNC_JOB_NONE,
+                                  migParams) < 0)
+        goto endjob;
+
+    ret = 0;
+
+ endjob:
+     qemuDomainObjEndJob(driver,vm);
+
+ cleanup:
+     virDomainObjEndAPI(&vm);
+     return ret;
+}
+
 
 static virHypervisorDriver qemuHypervisorDriver = {
     .name = QEMU_DRIVER_NAME,
