@@ -3952,6 +3952,7 @@ qemuProcessRecoverJob(virQEMUDriverPtr driver,
 
     case QEMU_ASYNC_JOB_HOTPATCH:
     case QEMU_ASYNC_JOB_NONE:
+    case QEMU_ASYNC_JOB_LIVEUP:
     case QEMU_ASYNC_JOB_LAST:
         break;
     }

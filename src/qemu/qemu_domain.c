@@ -112,6 +112,7 @@ VIR_ENUM_IMPL(qemuDomainAsyncJob,
               "start",
               "backup",
               "hotpatch",
+	      "liveup",
 );
 
 VIR_ENUM_IMPL(qemuDomainNamespace,
@@ -219,6 +220,7 @@ qemuDomainAsyncJobPhaseToString(qemuDomainAsyncJob job,
     case QEMU_ASYNC_JOB_NONE:
     case QEMU_ASYNC_JOB_BACKUP:
     case QEMU_ASYNC_JOB_HOTPATCH:
+    case QEMU_ASYNC_JOB_LIVEUP:
         G_GNUC_FALLTHROUGH;
     case QEMU_ASYNC_JOB_LAST:
         break;
@@ -246,6 +248,7 @@ qemuDomainAsyncJobPhaseFromString(qemuDomainAsyncJob job,
     case QEMU_ASYNC_JOB_NONE:
     case QEMU_ASYNC_JOB_BACKUP:
     case QEMU_ASYNC_JOB_HOTPATCH:
+    case QEMU_ASYNC_JOB_LIVEUP:
         G_GNUC_FALLTHROUGH;
     case QEMU_ASYNC_JOB_LAST:
         break;

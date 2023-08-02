@@ -13766,6 +13766,9 @@ static int qemuDomainAbortJob(virDomainPtr dom)
     case QEMU_ASYNC_JOB_HOTPATCH:
         break;
 
+    case QEMU_ASYNC_JOB_LIVEUP:
+        break;
+
     case QEMU_ASYNC_JOB_LAST:
     default:
         virReportEnumRangeError(qemuDomainAsyncJob, priv->job.asyncJob);

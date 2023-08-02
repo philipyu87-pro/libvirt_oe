@@ -6172,6 +6172,7 @@ VIR_ENUM_IMPL(virshDomainJobOperation,
               N_("Dump"),
               N_("Backup"),
               N_("Hotpatch"),
+	      N_("Liveup"),
 );
 
 static const char *
