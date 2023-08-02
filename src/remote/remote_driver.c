@@ -8688,6 +8688,7 @@ static virHypervisorDriver hypervisor_driver = {
     .domainStartDirtyRateCalc = remoteDomainStartDirtyRateCalc, /* 6.2.0 */
     .domainSetMigrateMode = remoteDomainSetMigrateMode, /* 6.2.0 */
     .domainSetMigCprexecargs = remoteDomainSetMigCprexecargs, /* 6.2.0 */
+    .domainMigLiveup = remoteDomainMigLiveup  /* 6.2.0 */
 };
 
 static virNetworkDriver network_driver = {

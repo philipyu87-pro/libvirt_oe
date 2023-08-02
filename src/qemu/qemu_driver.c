@@ -23744,6 +23744,7 @@ static virHypervisorDriver qemuHypervisorDriver = {
     .domainStartDirtyRateCalc = qemuDomainStartDirtyRateCalc, /* 6.2.0 */
     .domainSetMigrateMode = qemuDomainSetMigrateMode, /* 6.2.0 */
     .domainSetMigCprexecargs = qemuDomainSetMigCprexecargs, /* 6.2.0 */
+    .domainMigLiveup = qemuDomainMigLiveup, /* 6.2.0 */
 };
 
 

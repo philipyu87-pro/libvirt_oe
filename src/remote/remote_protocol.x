@@ -3801,6 +3801,11 @@ struct remote_domain_set_mig_cprexecargs_args {
     remote_string miguri;
 };
 
+struct remote_domain_mig_liveup_args {
+    remote_nonnull_domain dom;
+    remote_string mig_uri;
+};
+
 /*----- Protocol. -----*/
 
 /* Define the program number, protocol version and procedure numbers here. */
@@ -6717,6 +6722,12 @@ enum remote_procedure {
      * @acl: domain:read
      */
     REMOTE_PROC_DOMAIN_SET_MIG_CPREXECARGS = 429,
+
+    /**
+     * @generate: both
+     * @acl: domain:read
+     */
+    REMOTE_PROC_DOMAIN_MIG_LIVEUP = 430,
 
     /**
      * @generate: both

@@ -5092,5 +5092,15 @@ virDomainSetMigCprexecargs(virDomainPtr domain,
                           const char *nativeFormat,
                           const char *domainXml,
                           const char *miguri);
+/**
+ * virDomainMigLiveup
+ *
+ *
+ * vm liveup interface
+ */
+int
+virDomainMigLiveup(virDomainPtr domain,
+                  const char *mig_uri);
+
 
 #endif /* LIBVIRT_DOMAIN_H */

@@ -12952,3 +12952,44 @@ virDomainSetMigCprexecargs(virDomainPtr domain,
     virDispatchError(conn);
     return -1;
 }
+
+/**
+* virDomainMigLiveup:
+* @domain: a domain object
+* @mig_uri: mig uri
+*
+* vm migrate liveup
+*
+* Returns 0 in case of success, -1 otherwise.
+*/
+
+int
+virDomainMigLiveup(virDomainPtr domain, const char *mig_uri)
+{
+
+    virConnectPtr conn;
+
+    VIR_DOMAIN_DEBUG(domain, "mig_uri=%s", NULLSTR(mig_uri));
+
+    virResetLastError();
+
+    virCheckDomainReturn(domain, -1);
+    conn = domain->conn;
+
+    virCheckReadOnlyGoto(conn->flags, error);
+    virCheckNonNullArgGoto(mig_uri, error);
+
+    if (conn->driver->domainMigLiveup) {
+        int ret;
+        ret = conn->driver->domainMigLiveup(domain, mig_uri);
+       if (ret < 0)
+           goto error;
+       return ret;
+     }
+
+    virReportUnsupportedError();
+
+    error:
+       virDispatchError(conn);
+       return -1;
+}
