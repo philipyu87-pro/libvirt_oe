@@ -106,6 +106,7 @@
 #include "virdomaincheckpointobjlist.h"
 #include "virsocket.h"
 #include "virutil.h"
+#include "qemu_monitor_json.h"
 
 #define VIR_FROM_THIS VIR_FROM_QEMU
 
@@ -23422,6 +23423,83 @@ qemuDomainSetMigrateMode(virDomainPtr dom,
      return ret;
 }
 
+static int
+qemuDomainSetMigCprexecargsMon(virQEMUDriverPtr driver,
+                             virDomainObjPtr vm,
+                             virCommandPtr cmd,
+                             const char *miguri)
+{
+    qemuDomainObjPrivatePtr priv = vm->privateData;
+    int ret = -1;
+    virJSONValuePtr args = virJSONValueNewObject();
+
+    if (virCommandToJson(cmd, args, miguri) < 0)
+       goto cleanup;
+
+    qemuDomainObjEnterMonitor(driver, vm);
+    ret = qemuMonitorSetMigrationParams(priv->mon, &args);
+    if (qemuDomainObjExitMonitor(driver, vm) < 0)
+        ret = -1;
+
+    ret = 0;
+
+cleanup:
+    virJSONValueFree(args);
+    return ret;
+}
+
+static int
+qemuDomainSetMigCprexecargs(virDomainPtr dom,
+                          const char *nativeFormat,
+                           const char *domainXml,
+                          const char *miguri)
+{
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+    g_autoptr(qemuMigrationParams)migParams = NULL;
+
+    virJSONValuePtr obj = NULL;
+
+    virCommandPtr cmd = NULL;
+
+    int ret = -1;
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    if (virDomainSetMigCprexecargsEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    if (qemuDomainObjBeginJob(driver, vm, QEMU_JOB_MIGRATION_OP) < 0)
+        goto cleanup;
+
+    cmd = qemuProcessGetXmlCmd(dom, driver, nativeFormat, domainXml);
+    if ( cmd == NULL ) {
+       virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("get domain cpr-exec-args cmd error..."));
+        goto endjob;
+    }
+    if (virDomainObjCheckActive(vm) < 0)
+        goto endjob;
+
+    if (qemuDomainSetMigCprexecargsMon(driver, vm, cmd, miguri) < 0) {
+       virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("set domain cpr-exec-args args error..."));
+       goto endjob;
+    }
+
+    ret = 0;
+
+endjob:
+    qemuDomainObjEndJob(driver,vm);
+
+cleanup:
+    virDomainObjEndAPI(&vm);
+    virCommandFree(cmd);
+    virJSONValueFree(obj);
+    return ret;
+
+}
 
 static virHypervisorDriver qemuHypervisorDriver = {
     .name = QEMU_DRIVER_NAME,
