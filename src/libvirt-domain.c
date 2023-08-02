@@ -12906,3 +12906,49 @@ virDomainSetMigrateMode(virDomainPtr domain,
     virDispatchError(conn);
     return -1;
 }
+
+/**
+* virDomainSetMigCprexecargs:
+* @domain: a domain object
+* @nativeFormat: configuration format exporting to
+* @domainXml: the domain configuration to export
+* @miguri: migrate uri
+*
+* set cpr-exec migrate args.
+*
+* Returns 0 in case of success, -1 otherwise.
+*/
+int
+virDomainSetMigCprexecargs(virDomainPtr domain,
+                           const char *nativeFormat,
+                           const char *domainXml,
+                          const char *miguri)
+{
+
+    virConnectPtr conn;
+
+    VIR_DOMAIN_DEBUG(domain, "format=%s, xml=%s", NULLSTR(nativeFormat), NULLSTR(domainXml));
+
+    virResetLastError();
+
+    conn = domain->conn;
+    virCheckReadOnlyGoto(conn->flags, error);
+    virCheckDomainReturn(domain, -1);
+
+    virCheckNonNullArgGoto(nativeFormat, error);
+    virCheckNonNullArgGoto(domainXml, error);
+
+    if (conn->driver->domainSetMigCprexecargs) {
+       int ret;
+       ret = conn->driver->domainSetMigCprexecargs(domain, nativeFormat, domainXml, miguri);
+       if (ret < 0)
+          goto error;
+       return ret;
+    }
+
+    virReportUnsupportedError();
+
+ error:
+    virDispatchError(conn);
+    return -1;
+}

@@ -5081,5 +5081,16 @@ typedef enum {
 
 int virDomainSetMigrateMode(virDomainPtr domain,
                           int mode);
+/**
+ * virDomainSetMigCprexecArgs
+ *
+ *
+ * vm cpr-exec migrate args
+ */
+int
+virDomainSetMigCprexecargs(virDomainPtr domain,
+                          const char *nativeFormat,
+                          const char *domainXml,
+                          const char *miguri);
 
 #endif /* LIBVIRT_DOMAIN_H */

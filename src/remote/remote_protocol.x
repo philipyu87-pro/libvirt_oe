@@ -3794,6 +3794,13 @@ struct remote_domain_set_migrate_mode_args {
     int mode;
 };
 
+struct remote_domain_set_mig_cprexecargs_args {
+    remote_nonnull_domain dom;
+    remote_nonnull_string nativeFormat;
+    remote_nonnull_string nativeConfig;
+    remote_string miguri;
+};
+
 /*----- Protocol. -----*/
 
 /* Define the program number, protocol version and procedure numbers here. */
@@ -6704,6 +6711,12 @@ enum remote_procedure {
      * @acl: domain:read
      */
     REMOTE_PROC_DOMAIN_SET_MIGRATE_MODE = 428,
+
+    /**
+     * @generate: both
+     * @acl: domain:read
+     */
+    REMOTE_PROC_DOMAIN_SET_MIG_CPREXECARGS = 429,
 
     /**
      * @generate: both
