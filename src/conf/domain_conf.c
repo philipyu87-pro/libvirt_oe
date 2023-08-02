@@ -14606,10 +14606,12 @@ virDomainGraphicsDefParseXMLVNC(virDomainGraphicsDefPtr def,
     }
 
     if (autoport) {
-        ignore_value(virStringParseYesNo(autoport, &def->data.vnc.autoport));
+	if (!(flags & VIR_DOMAIN_DEF_PARSE_LIVEUP)) {
+            ignore_value(virStringParseYesNo(autoport, &def->data.vnc.autoport));
 
-        if (def->data.vnc.autoport && flags & VIR_DOMAIN_DEF_PARSE_INACTIVE)
-            def->data.vnc.port = 0;
+            if (def->data.vnc.autoport && flags & VIR_DOMAIN_DEF_PARSE_INACTIVE)
+                def->data.vnc.port = 0;
+         }
     }
 
     if (websocket) {

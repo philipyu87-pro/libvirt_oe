@@ -5886,10 +5886,13 @@ qemuProcessInit(virQEMUDriverPtr driver,
 
     VIR_DEBUG("Beginning VM startup process");
 
-    if (virDomainObjIsActive(vm)) {
-        virReportError(VIR_ERR_OPERATION_INVALID, "%s",
-                       _("VM is already active"));
-        goto cleanup;
+    if (!(flags & VIR_QEMU_PROCESS_START_LIVEUP)) {
+        if (virDomainObjIsActive(vm)) {
+            virReportError(VIR_ERR_OPERATION_INVALID, "%s",
+                           _("VM is already active"));
+            goto cleanup;
+        }
+
     }
 
     /* in case when the post parse callback failed we need to re-run it on the
@@ -7540,7 +7543,8 @@ qemuProcessCreatePretendCmd(virQEMUDriverPtr driver,
 
     virCheckFlags(VIR_QEMU_PROCESS_START_COLD |
                   VIR_QEMU_PROCESS_START_PAUSED |
-                  VIR_QEMU_PROCESS_START_AUTODESTROY, NULL);
+                  VIR_QEMU_PROCESS_START_AUTODESTROY |
+		  VIR_QEMU_PROCESS_START_LIVEUP, NULL);
 
     flags |= VIR_QEMU_PROCESS_START_PRETEND;
     flags |= VIR_QEMU_PROCESS_START_NEW;
@@ -8980,4 +8984,66 @@ qemuProcessQMPStart(qemuProcessQMPPtr proc)
         return -1;
 
     return 0;
+}
+
+virCommandPtr
+qemuProcessGetXmlCmd(virDomainPtr dom,
+                    virQEMUDriverPtr driver,
+                     const char *format,
+                     const char *xmlData)
+{
+
+    virDomainObjPtr vm = NULL;
+    virCommandPtr cmd = NULL;
+
+    size_t i;
+
+    if (STRNEQ(format, QEMU_CONFIG_FORMAT_ARGV)) {
+        virReportError(VIR_ERR_INVALID_ARG,
+                       _("unsupported config type %s"), format);
+        goto cleanup;
+    }
+
+
+    if (!(vm = virDomainObjNew(driver->xmlopt)))
+        goto cleanup;
+
+    if (!(vm->def = virDomainDefParseString(xmlData, driver->xmlopt, NULL,
+                                            VIR_DOMAIN_DEF_PARSE_INACTIVE |
+                                            VIR_DOMAIN_DEF_PARSE_ABI_UPDATE|
+                                           VIR_DOMAIN_DEF_PARSE_LIVEUP)))
+        goto cleanup;
+
+    vm->def->id = dom->id;
+
+    for (i = 0; i < vm->def->nnets; i++) {
+        virDomainNetDefPtr net = vm->def->nets[i];
+        unsigned int bootIndex = net->info.bootIndex;
+        g_autofree char *model = NULL;
+        virMacAddr mac = net->mac;
+        char *script = net->script;
+
+        model = g_strdup(virDomainNetGetModelString(net));
+
+        net->script = NULL;
+
+        virDomainNetDefClear(net);
+
+        net->type = VIR_DOMAIN_NET_TYPE_ETHERNET;
+        net->info.bootIndex = bootIndex;
+        net->mac = mac;
+        net->script = script;
+
+        if (virDomainNetSetModelString(net, model) < 0)
+            goto cleanup;
+    }
+
+    if (!(cmd = qemuProcessCreatePretendCmd(driver, vm, NULL,
+                                            qemuCheckFips(), true, false,
+                                            VIR_QEMU_PROCESS_START_COLD|VIR_QEMU_PROCESS_START_LIVEUP)))
+        goto cleanup;
+
+ cleanup:
+    virObjectUnref(vm);
+    return cmd;
 }
