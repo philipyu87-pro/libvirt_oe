@@ -2171,6 +2171,30 @@ virCommandToString(virCommandPtr cmd, bool linebreaks)
     return virBufferContentAndReset(&buf);
 }
 
+int
+virCommandToJson(virCommandPtr cmd, virJSONValuePtr target, const char *miguri)
+{
+    size_t i;
+
+    g_autoptr(virJSONValue) args = NULL;
+
+    args = virJSONValueNewArray();
+
+    for (i = 0;  i < cmd->nargs; i++) {
+       if(virJSONValueArrayAppendString(args, cmd->args[i]))
+           return -1;
+    }
+
+    virJSONValueArrayAppendString(args, "-incoming");
+    virJSONValueArrayAppendString(args, miguri);
+
+    if (virJSONValueObjectAppend(target, "cpr-exec-args", args) < 0)
+        return -1;
+
+    args = NULL;
+
+    return 0;
+}
 
 int
 virCommandGetArgList(virCommandPtr cmd,
