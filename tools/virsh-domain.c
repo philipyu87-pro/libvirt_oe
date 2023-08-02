@@ -14524,6 +14524,70 @@ cmdMigrateSetMigMode(vshControl *ctl,
     return true;
 }
 
+static const vshCmdInfo info_migrate_liveup[] = {
+    {.name = "help",
+     .data = N_("migrate used cpr-exec mode")
+    },
+    {.name = "desc",
+     .data = N_("migrate used cpr-exec mode")
+    },
+    {.name = NULL}
+};
+static const vshCmdOptDef opts_migrate_liveup[] = {
+    VIRSH_COMMON_OPT_DOMAIN_FULL(0),
+    {.name = "migrateuri",
+     .type = VSH_OT_STRING,
+     .help = N_("migration URI")
+    },
+    {.name = NULL}
+};
+
+static bool
+cmdMigrateLiveUp(vshControl *ctl, const vshCmd *cmd)
+{
+    bool ret = false;
+    char *xmlData = NULL;
+    unsigned int flags = 0;
+    const char *miguri = NULL;
+    virDomainPtr dom = NULL;
+
+    if (vshCommandOptBool(cmd, "domain") &&
+        (!(dom = virshCommandOptDomain(ctl, cmd, NULL))))
+            return false;
+
+    if (vshCommandOptStringReq(ctl, cmd, "migrateuri", &miguri) < 0)
+        return false;
+
+    if (dom) {
+        xmlData = virDomainGetXMLDesc(dom, flags);
+    } else {
+        vshError(ctl, "%s", _("failed to get domain"));
+        goto cleanup;
+    }
+
+    if (!xmlData) {
+        vshError(ctl, "%s", _("failed to retrieve XML"));
+        goto cleanup;
+    }
+
+    if (virDomainSetMigCprexecargs(dom, "qemu-argv", xmlData, miguri) < 0) {
+        vshError(ctl, "%s", _("failed to set mig cpr-exec-args"));
+        goto cleanup;
+    }
+
+    if (virDomainMigLiveup(dom,miguri) < 0) {
+        vshError(ctl, "%s", _("failed to liveup vm"));
+        goto cleanup;
+    }
+
+    ret = true;
+
+cleanup:
+    virshDomainFree(dom);
+    VIR_FREE(xmlData);
+    return ret;
+}
+
 const vshCmdDef domManagementCmds[] = {
     {.name = "attach-device",
      .handler = cmdAttachDevice,
@@ -15167,6 +15231,12 @@ const vshCmdDef domManagementCmds[] = {
      .handler = cmdMigrateSetMigMode,
      .opts = opts_migrate_setmigmode,
      .info = info_migrate_setmigmode,
+     .flags = 0
+    },
+    {.name = "migrate-liveup",
+     .handler = cmdMigrateLiveUp,
+     .opts = opts_migrate_liveup,
+     .info = info_migrate_liveup,
      .flags = 0
     },
     {.name = NULL}
