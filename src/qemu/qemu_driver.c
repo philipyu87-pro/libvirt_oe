@@ -23504,6 +23504,47 @@ cleanup:
 
 }
 
+static int
+qemuDomainMigLiveup(virDomainPtr dom, const char *mig_uri)
+{
+    int ret = -1;
+    unsigned int migrate_flags = QEMU_MONITOR_MIGRATE_BACKGROUND;
+    qemuDomainObjPrivatePtr priv;
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+       goto cleanup;
+
+    priv = vm->privateData;
+
+    if (qemuDomainObjBeginAsyncJob(driver, vm, QEMU_ASYNC_JOB_LIVEUP,
+                                   VIR_DOMAIN_JOB_OPERATION_LIVEUP, 0) < 0)
+        goto cleanup;
+
+    qemuDomainObjSetAsyncJobMask(vm, QEMU_JOB_DEFAULT_MASK);
+
+    if (virDomainObjCheckActive(vm) < 0)
+        goto endjob;
+
+    qemuDomainObjEnterMonitor(driver, vm);
+    ret = qemuMonitorJSONMigrate(priv->mon, migrate_flags, mig_uri);
+    if (ret < 0)
+        goto endjob;
+
+    if (qemuDomainObjExitMonitor(driver, vm) < 0)
+        ret = -1;
+
+    ret = 0;
+
+ endjob:
+     qemuDomainObjEndAsyncJob(driver, vm);
+
+ cleanup:
+     virDomainObjEndAPI(&vm);
+     return ret;
+}
+
 static virHypervisorDriver qemuHypervisorDriver = {
     .name = QEMU_DRIVER_NAME,
     .connectURIProbe = qemuConnectURIProbe,
