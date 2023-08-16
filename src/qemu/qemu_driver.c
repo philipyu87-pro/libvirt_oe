@@ -106,6 +106,7 @@
 #include "virdomaincheckpointobjlist.h"
 #include "virsocket.h"
 #include "virutil.h"
+#include "qemu_monitor_json.h"
 
 #define VIR_FROM_THIS VIR_FROM_QEMU
 
@@ -13765,6 +13766,9 @@ static int qemuDomainAbortJob(virDomainPtr dom)
     case QEMU_ASYNC_JOB_HOTPATCH:
         break;
 
+    case QEMU_ASYNC_JOB_LIVEUP:
+        break;
+
     case QEMU_ASYNC_JOB_LAST:
     default:
         virReportEnumRangeError(qemuDomainAsyncJob, priv->job.asyncJob);
@@ -23368,6 +23372,178 @@ qemuDomainStartDirtyRateCalc(virDomainPtr dom,
     return ret;
 }
 
+static int
+qemuDomainSetMigrateMode(virDomainPtr dom,
+                       int mode)
+{
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+    g_autoptr(qemuMigrationParams)migParams = NULL;
+    int ret = -1;
+
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    if (virDomainSetMigrateModeEnsureACL(dom->conn, vm->def) < 0)
+       goto cleanup;
+
+    if (qemuDomainObjBeginJob(driver, vm, QEMU_JOB_MIGRATION_OP) < 0)
+        goto cleanup;
+
+    if (virDomainObjCheckActive(vm) < 0)
+       goto endjob;
+
+    if (!(migParams = qemuMigrationParamsNew()))
+        goto endjob;
+
+    switch (mode){
+        case VIR_DOMAIN_MIGRATEMODE_NORMAL:
+            qemuMigrationParamsSetString(migParams, QEMU_MIGRATION_PARAM_MIGRATE_MODE, "normal");
+            break;
+
+        case VIR_DOMAIN_MIGRATEMODE_CPR_EXEC:
+            qemuMigrationParamsSetString(migParams, QEMU_MIGRATION_PARAM_MIGRATE_MODE, "cpr-exec");
+            break;
+
+        default:
+            virReportError(VIR_ERR_OPERATION_INVALID, "%s",
+                             _("Unknow migrate mode"));
+            goto endjob;
+       }
+
+    if (qemuMigrationParamsApply(driver, vm, QEMU_ASYNC_JOB_NONE,
+                                  migParams) < 0)
+        goto endjob;
+
+    ret = 0;
+
+ endjob:
+     qemuDomainObjEndJob(driver,vm);
+
+ cleanup:
+     virDomainObjEndAPI(&vm);
+     return ret;
+}
+
+static int
+qemuDomainSetMigCprexecargsMon(virQEMUDriverPtr driver,
+                             virDomainObjPtr vm,
+                             virCommandPtr cmd,
+                             const char *miguri)
+{
+    qemuDomainObjPrivatePtr priv = vm->privateData;
+    int ret = -1;
+    virJSONValuePtr args = virJSONValueNewObject();
+
+    if (virCommandToJson(cmd, args, miguri) < 0)
+       goto cleanup;
+
+    qemuDomainObjEnterMonitor(driver, vm);
+    ret = qemuMonitorSetMigrationParams(priv->mon, &args);
+    if (qemuDomainObjExitMonitor(driver, vm) < 0)
+        ret = -1;
+
+    ret = 0;
+
+cleanup:
+    virJSONValueFree(args);
+    return ret;
+}
+
+static int
+qemuDomainSetMigCprexecargs(virDomainPtr dom,
+                          const char *nativeFormat,
+                           const char *domainXml,
+                          const char *miguri)
+{
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+    g_autoptr(qemuMigrationParams)migParams = NULL;
+
+    virJSONValuePtr obj = NULL;
+
+    virCommandPtr cmd = NULL;
+
+    int ret = -1;
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    if (virDomainSetMigCprexecargsEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    if (qemuDomainObjBeginJob(driver, vm, QEMU_JOB_MIGRATION_OP) < 0)
+        goto cleanup;
+
+    cmd = qemuProcessGetXmlCmd(dom, driver, nativeFormat, domainXml);
+    if ( cmd == NULL ) {
+       virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("get domain cpr-exec-args cmd error..."));
+        goto endjob;
+    }
+    if (virDomainObjCheckActive(vm) < 0)
+        goto endjob;
+
+    if (qemuDomainSetMigCprexecargsMon(driver, vm, cmd, miguri) < 0) {
+       virReportError(VIR_ERR_OPERATION_INVALID,
+                       "%s", _("set domain cpr-exec-args args error..."));
+       goto endjob;
+    }
+
+    ret = 0;
+
+endjob:
+    qemuDomainObjEndJob(driver,vm);
+
+cleanup:
+    virDomainObjEndAPI(&vm);
+    virCommandFree(cmd);
+    virJSONValueFree(obj);
+    return ret;
+
+}
+
+static int
+qemuDomainMigLiveup(virDomainPtr dom, const char *mig_uri)
+{
+    int ret = -1;
+    unsigned int migrate_flags = QEMU_MONITOR_MIGRATE_BACKGROUND;
+    qemuDomainObjPrivatePtr priv;
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virDomainObjPtr vm;
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+       goto cleanup;
+
+    priv = vm->privateData;
+
+    if (qemuDomainObjBeginAsyncJob(driver, vm, QEMU_ASYNC_JOB_LIVEUP,
+                                   VIR_DOMAIN_JOB_OPERATION_LIVEUP, 0) < 0)
+        goto cleanup;
+
+    qemuDomainObjSetAsyncJobMask(vm, QEMU_JOB_DEFAULT_MASK);
+
+    if (virDomainObjCheckActive(vm) < 0)
+        goto endjob;
+
+    qemuDomainObjEnterMonitor(driver, vm);
+    ret = qemuMonitorJSONMigrate(priv->mon, migrate_flags, mig_uri);
+    if (ret < 0)
+        goto endjob;
+
+    if (qemuDomainObjExitMonitor(driver, vm) < 0)
+        ret = -1;
+
+    ret = 0;
+
+ endjob:
+     qemuDomainObjEndAsyncJob(driver, vm);
+
+ cleanup:
+     virDomainObjEndAPI(&vm);
+     return ret;
+}
 
 static virHypervisorDriver qemuHypervisorDriver = {
     .name = QEMU_DRIVER_NAME,
@@ -23610,6 +23786,9 @@ static virHypervisorDriver qemuHypervisorDriver = {
     .domainBackupGetXMLDesc = qemuDomainBackupGetXMLDesc, /* 6.0.0 */
     .domainHotpatchManage = qemuDomainHotpatchManage, /* 6.2.0 */
     .domainStartDirtyRateCalc = qemuDomainStartDirtyRateCalc, /* 6.2.0 */
+    .domainSetMigrateMode = qemuDomainSetMigrateMode, /* 6.2.0 */
+    .domainSetMigCprexecargs = qemuDomainSetMigCprexecargs, /* 6.2.0 */
+    .domainMigLiveup = qemuDomainMigLiveup, /* 6.2.0 */
 };
 
 

@@ -23,6 +23,7 @@
 
 #include "internal.h"
 #include "virbuffer.h"
+#include "virjson.h"
 
 typedef struct _virCommand virCommand;
 typedef virCommand *virCommandPtr;
@@ -170,6 +171,7 @@ void virCommandSetPreExecHook(virCommandPtr cmd,
 void virCommandWriteArgLog(virCommandPtr cmd,
                            int logfd);
 
+int virCommandToJson(virCommandPtr cmd, virJSONValuePtr target, const char *miguri);
 char *virCommandToString(virCommandPtr cmd, bool linebreaks) G_GNUC_WARN_UNUSED_RESULT;
 int virCommandGetArgList(virCommandPtr cmd, char ***args, size_t *nargs);
 

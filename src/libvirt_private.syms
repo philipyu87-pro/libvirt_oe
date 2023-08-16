@@ -1869,6 +1869,7 @@ virCommandSetUID;
 virCommandSetUmask;
 virCommandSetWorkingDirectory;
 virCommandToString;
+virCommandToJson;
 virCommandWait;
 virCommandWriteArgLog;
 virFork;

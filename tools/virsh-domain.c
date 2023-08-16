@@ -6172,6 +6172,7 @@ VIR_ENUM_IMPL(virshDomainJobOperation,
               N_("Dump"),
               N_("Backup"),
               N_("Hotpatch"),
+	      N_("Liveup"),
 );
 
 static const char *
@@ -14471,6 +14472,122 @@ cmdDomDirtyRateCalc(vshControl *ctl, const vshCmd *cmd)
     return ret;
 }
 
+static const vshCmdInfo info_migrate_setmigmode[] = {
+     {.name = "help",
+      .data = N_("set migrate mode")
+     },
+     {.name = "desc",
+      .data = N_("set migrate mode before migrate"
+                "value maybe cpr-exec, normal")
+     },
+     {.name = NULL}
+};
+
+static const vshCmdOptDef opts_migrate_setmigmode[] = {
+     VIRSH_COMMON_OPT_DOMAIN_FULL(0),
+     {.name = "migmode",
+      .type = VSH_OT_DATA,
+      .flags = VSH_OFLAG_REQ,
+      .help = N_("migrate mode,choose from <normal> and <cpr-exec>")
+     },
+     {.name = NULL}
+};
+
+VIR_ENUM_DECL(virDomainMigrateMode);
+VIR_ENUM_IMPL(virDomainMigrateMode,
+             VIR_DOMAIN_MIGRATEMODE_LAST,
+             "normal",
+             "cpr-exec");
+
+static bool
+cmdMigrateSetMigMode(vshControl *ctl,
+                    const vshCmd *cmd)
+{
+    g_autoptr(virshDomain) dom = NULL;
+    const char *migmodestr = NULL;
+    int mode = -1;
+    int ret = -1;
+
+    if (!(dom = virshCommandOptDomain(ctl, cmd, NULL)))
+        return false;
+
+    if (vshCommandOptStringReq(ctl, cmd, "migmode", &migmodestr) < 0)
+        return false;
+
+    if (migmodestr)
+        mode = virDomainMigrateModeTypeFromString(migmodestr);
+
+    if ((ret = virDomainSetMigrateMode(dom, mode))) {
+        vshError(ctl, "%s", _("set migrate mode fail, maybe mode not exists"));
+        return false;
+    }
+
+    return true;
+}
+
+static const vshCmdInfo info_migrate_liveup[] = {
+    {.name = "help",
+     .data = N_("migrate used cpr-exec mode")
+    },
+    {.name = "desc",
+     .data = N_("migrate used cpr-exec mode")
+    },
+    {.name = NULL}
+};
+static const vshCmdOptDef opts_migrate_liveup[] = {
+    VIRSH_COMMON_OPT_DOMAIN_FULL(0),
+    {.name = "migrateuri",
+     .type = VSH_OT_STRING,
+     .help = N_("migration URI")
+    },
+    {.name = NULL}
+};
+
+static bool
+cmdMigrateLiveUp(vshControl *ctl, const vshCmd *cmd)
+{
+    bool ret = false;
+    char *xmlData = NULL;
+    unsigned int flags = 0;
+    const char *miguri = NULL;
+    virDomainPtr dom = NULL;
+
+    if (vshCommandOptBool(cmd, "domain") &&
+        (!(dom = virshCommandOptDomain(ctl, cmd, NULL))))
+            return false;
+
+    if (vshCommandOptStringReq(ctl, cmd, "migrateuri", &miguri) < 0)
+        return false;
+
+    if (dom) {
+        xmlData = virDomainGetXMLDesc(dom, flags);
+    } else {
+        vshError(ctl, "%s", _("failed to get domain"));
+        goto cleanup;
+    }
+
+    if (!xmlData) {
+        vshError(ctl, "%s", _("failed to retrieve XML"));
+        goto cleanup;
+    }
+
+    if (virDomainSetMigCprexecargs(dom, "qemu-argv", xmlData, miguri) < 0) {
+        vshError(ctl, "%s", _("failed to set mig cpr-exec-args"));
+        goto cleanup;
+    }
+
+    if (virDomainMigLiveup(dom,miguri) < 0) {
+        vshError(ctl, "%s", _("failed to liveup vm"));
+        goto cleanup;
+    }
+
+    ret = true;
+
+cleanup:
+    virshDomainFree(dom);
+    VIR_FREE(xmlData);
+    return ret;
+}
 
 const vshCmdDef domManagementCmds[] = {
     {.name = "attach-device",
@@ -15109,6 +15226,18 @@ const vshCmdDef domManagementCmds[] = {
      .handler = cmdDomDirtyRateCalc,
      .opts = opts_domdirtyrate_calc,
      .info = info_domdirtyrate_calc,
+     .flags = 0
+    },
+    {.name = "migrate-setmigmode",
+     .handler = cmdMigrateSetMigMode,
+     .opts = opts_migrate_setmigmode,
+     .info = info_migrate_setmigmode,
+     .flags = 0
+    },
+    {.name = "migrate-liveup",
+     .handler = cmdMigrateLiveUp,
+     .opts = opts_migrate_liveup,
+     .info = info_migrate_liveup,
      .flags = 0
     },
     {.name = NULL}

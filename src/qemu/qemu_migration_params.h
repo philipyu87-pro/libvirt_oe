@@ -60,6 +60,7 @@ typedef enum {
     QEMU_MIGRATION_PARAM_MULTIFD_CHANNELS,
     QEMU_MIGRATION_PARAM_MIGRATIONPIN,
     QEMU_MIGRATION_PARAM_COMPRESS_METHOD,
+    QEMU_MIGRATION_PARAM_MIGRATE_MODE,
 
     QEMU_MIGRATION_PARAM_LAST
 } qemuMigrationParam;
@@ -164,3 +165,8 @@ qemuMigrationCapsCheck(virQEMUDriverPtr driver,
 bool
 qemuMigrationCapsGet(virDomainObjPtr vm,
                      qemuMigrationCapability cap);
+
+int
+qemuMigrationParamsSetString(qemuMigrationParamsPtr migParams,
+                             qemuMigrationParam param,
+                             const char *value);

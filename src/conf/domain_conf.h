@@ -3056,6 +3056,10 @@ typedef enum {
      * post parse callbacks before starting. Failure of the post parse callback
      * is recorded as def->postParseFail */
     VIR_DOMAIN_DEF_PARSE_ALLOW_POST_PARSE_FAIL = 1 << 12,
+    /*
+     *vm liveup vnc port
+     */
+    VIR_DOMAIN_DEF_PARSE_LIVEUP = 1 << 13,
 } virDomainDefParseFlags;
 
 typedef enum {

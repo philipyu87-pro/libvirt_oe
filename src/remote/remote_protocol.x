@@ -3789,6 +3789,23 @@ struct remote_domain_start_dirty_rate_calc_args {
     unsigned int flags;
 };
 
+struct remote_domain_set_migrate_mode_args {
+    remote_nonnull_domain dom;
+    int mode;
+};
+
+struct remote_domain_set_mig_cprexecargs_args {
+    remote_nonnull_domain dom;
+    remote_nonnull_string nativeFormat;
+    remote_nonnull_string nativeConfig;
+    remote_string miguri;
+};
+
+struct remote_domain_mig_liveup_args {
+    remote_nonnull_domain dom;
+    remote_string mig_uri;
+};
+
 /*----- Protocol. -----*/
 
 /* Define the program number, protocol version and procedure numbers here. */
@@ -6693,6 +6710,24 @@ enum remote_procedure {
      * @acl: domain:read
      */
     REMOTE_PROC_DOMAIN_START_DIRTY_RATE_CALC = 427,
+
+    /**
+     * @generate: both
+     * @acl: domain:read
+     */
+    REMOTE_PROC_DOMAIN_SET_MIGRATE_MODE = 428,
+
+    /**
+     * @generate: both
+     * @acl: domain:read
+     */
+    REMOTE_PROC_DOMAIN_SET_MIG_CPREXECARGS = 429,
+
+    /**
+     * @generate: both
+     * @acl: domain:read
+     */
+    REMOTE_PROC_DOMAIN_MIG_LIVEUP = 430,
 
     /**
      * @generate: both

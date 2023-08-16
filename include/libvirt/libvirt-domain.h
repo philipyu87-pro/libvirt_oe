@@ -3315,6 +3315,7 @@ typedef enum {
     VIR_DOMAIN_JOB_OPERATION_DUMP = 8,
     VIR_DOMAIN_JOB_OPERATION_BACKUP = 9,
     VIR_DOMAIN_JOB_OPERATION_HOTPATCH = 10,
+    VIR_DOMAIN_JOB_OPERATION_LIVEUP = 11,
 
 # ifdef VIR_ENUM_SENTINELS
     VIR_DOMAIN_JOB_OPERATION_LAST
@@ -5064,5 +5065,43 @@ typedef enum {
 int virDomainStartDirtyRateCalc(virDomainPtr domain,
                                 int seconds,
                                 unsigned int flags);
+
+/**
+  * virDomainMigrateMode:
+  *
+  * vm next migrate use mode.
+  */
+typedef enum {
+    VIR_DOMAIN_MIGRATEMODE_NORMAL = 0,
+    VIR_DOMAIN_MIGRATEMODE_CPR_EXEC = 1,
+
+#ifdef VIR_ENUM_SENTINELS
+    VIR_DOMAIN_MIGRATEMODE_LAST
+#endif
+} virDomainMigrateMode;
+
+int virDomainSetMigrateMode(virDomainPtr domain,
+                          int mode);
+/**
+ * virDomainSetMigCprexecArgs
+ *
+ *
+ * vm cpr-exec migrate args
+ */
+int
+virDomainSetMigCprexecargs(virDomainPtr domain,
+                          const char *nativeFormat,
+                          const char *domainXml,
+                          const char *miguri);
+/**
+ * virDomainMigLiveup
+ *
+ *
+ * vm liveup interface
+ */
+int
+virDomainMigLiveup(virDomainPtr domain,
+                  const char *mig_uri);
+
 
 #endif /* LIBVIRT_DOMAIN_H */

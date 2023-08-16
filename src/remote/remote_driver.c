@@ -8686,6 +8686,9 @@ static virHypervisorDriver hypervisor_driver = {
     .domainBackupGetXMLDesc = remoteDomainBackupGetXMLDesc, /* 6.0.0 */
     .domainHotpatchManage = remoteDomainHotpatchManage, /* 6.2.0 */
     .domainStartDirtyRateCalc = remoteDomainStartDirtyRateCalc, /* 6.2.0 */
+    .domainSetMigrateMode = remoteDomainSetMigrateMode, /* 6.2.0 */
+    .domainSetMigCprexecargs = remoteDomainSetMigCprexecargs, /* 6.2.0 */
+    .domainMigLiveup = remoteDomainMigLiveup  /* 6.2.0 */
 };
 
 static virNetworkDriver network_driver = {

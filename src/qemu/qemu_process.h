@@ -83,6 +83,7 @@ typedef enum {
     VIR_QEMU_PROCESS_START_GEN_VMID     = 1 << 5, /* Generate a new VMID */
     VIR_QEMU_PROCESS_START_STANDALONE   = 1 << 6, /* Require CLI args to be usable standalone,
                                                      ie no FD passing and the like */
+    VIR_QEMU_PROCESS_START_LIVEUP       = 1 << 7,
 } qemuProcessStartFlags;
 
 int qemuProcessStart(virConnectPtr conn,
@@ -254,3 +255,8 @@ int qemuProcessHandleMigrationMultiFdPids(qemuMonitorPtr mon ATTRIBUTE_UNUSED,
                                           virDomainObjPtr vm,
                                           int mpid,
                                           void *opaque);
+virCommandPtr
+qemuProcessGetXmlCmd(virDomainPtr dom,
+                    virQEMUDriverPtr driver,
+                    const char *format,
+                    const char *xmlData);
