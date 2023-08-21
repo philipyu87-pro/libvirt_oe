@@ -3124,6 +3124,7 @@ qemuMigrationSrcConfirm(virQEMUDriverPtr driver,
                         int cancelled)
 {
     qemuMigrationJobPhase phase;
+    qemuDomainObjPrivate *priv = vm->privateData;
     virQEMUDriverConfigPtr cfg = NULL;
     int ret = -1;
 
@@ -3155,6 +3156,17 @@ qemuMigrationSrcConfirm(virQEMUDriverPtr driver,
     }
 
  cleanup:
+    if (priv) {
+        VIR_FREE(priv->migrationPids);
+        VIR_FREE(priv->migrationMultiFdPids);
+        VIR_FREE(priv->migrationThreadPinList);
+        priv->migrationMultiFdCount = 0;
+        virBitmapFree(priv->pcpumap);
+        priv->pcpumap = NULL;
+        if (virCgroupDelThread(priv->cgroup, VIR_CGROUP_THREAD_MIGRATION_THREAD, 0) < 0)
+            VIR_WARN("Failed to delete migration thread Cgroup!");
+        VIR_INFO("success to free pcpumap and migrationPids");
+    }
     virDomainObjEndAPI(&vm);
     virObjectUnref(cfg);
     return ret;

@@ -14472,6 +14472,133 @@ cmdDomDirtyRateCalc(vshControl *ctl, const vshCmd *cmd)
 }
 
 
+static const vshCmdInfo info_get_migration_pid[] = {
+    {.name = "help",
+     .data = N_("Get migration pid")
+    },
+    {.name = "desc",
+     .data = N_("Get migration pid")
+    },
+    {.name = NULL}
+};
+
+static const vshCmdOptDef opts_get_migration_pid[] = {
+    VIRSH_COMMON_OPT_DOMAIN_FULL(VIR_CONNECT_LIST_DOMAINS_ACTIVE),
+    {.name = NULL}
+};
+
+static bool
+cmdGetMigrationPid(vshControl *ctl, const vshCmd *cmd)
+{
+    virDomain *dom = NULL;
+    const unsigned int flags = 0;
+    char *pid;
+    bool ret = false;
+
+    if (!(dom = virshCommandOptDomain(ctl, cmd, NULL)))
+        return ret;
+
+    if (!(pid = virDomainMigrateGetMigrationPids(dom, flags))) {
+        vshError(ctl, "%s\n", _("failed to get migration pid."));
+        goto cleanup;
+    } else {
+        vshPrint(ctl, "%s: %s\n", _("the migration pid is"), pid);
+    }
+
+    ret = true;
+
+cleanup:
+    virshDomainFree(dom);
+    return ret;
+}
+
+static const vshCmdInfo info_pin_migration_thread[] = {
+    {.name = "help",
+     .data = N_("Pin migration thread")
+    },
+    {.name = "desc",
+     .data = N_("Pin migration thread")
+    },
+    {.name = NULL}
+};
+
+static const vshCmdOptDef opts_pin_migration_thread[] = {
+    VIRSH_COMMON_OPT_DOMAIN_FULL(VIR_CONNECT_LIST_DOMAINS_ACTIVE),
+    {.name = "cpulist",
+     .type = VSH_OT_DATA,
+     .flags = VSH_OFLAG_REQ,
+     .help = N_("the cpu id map for pin migration")
+    },
+    {.name = NULL}
+};
+
+static bool
+cmdPinMigrationThread(vshControl *ctl, const vshCmd *cmd)
+{
+    g_autoptr(virshDomain) dom = NULL;
+    const char *cpulist = NULL;
+    unsigned char *cpumap = NULL;
+    int cpumaplen = 0;
+    int maxcpu;
+    virshControl *priv = ctl->privData;
+
+    if (!(dom = virshCommandOptDomain(ctl, cmd, NULL)))
+        return false;
+
+    if (vshCommandOptStringReq(ctl, cmd, "cpulist", &cpulist) < 0)
+        return false;
+
+    if (!cpulist)
+        return false;
+
+    if ((maxcpu = virshNodeGetCPUCount(priv->conn)) < 0)
+        return false;
+
+    cpumap = virshParseCPUList(ctl, &cpumaplen, cpulist, maxcpu);
+
+    if (virDomainPinMigrationThread(dom, cpumap, cpumaplen) < 0)
+        return false;
+
+    vshPrint(ctl, "pin migration thread successfully");
+
+    return true;
+}
+
+static const vshCmdInfo info_get_migration_multifd_pids[] = {
+    {.name = "help",
+     .data = N_("Get migration multifd pids")
+    },
+    {.name = "desc",
+     .data = N_("Get migration multifd pids")
+    },
+    {.name = NULL}
+};
+
+static const vshCmdOptDef opts_get_migration_multifd_pids[] = {
+    VIRSH_COMMON_OPT_DOMAIN_FULL(VIR_CONNECT_LIST_DOMAINS_ACTIVE),
+    {.name = NULL}
+};
+
+static bool
+cmdGetMigrationMultifdPids(vshControl *ctl, const vshCmd *cmd)
+{
+    g_autoptr(virshDomain) dom = NULL;
+    const unsigned int flags = 0;
+    char *multiPids;
+
+    if (!(dom = virshCommandOptDomain(ctl, cmd, NULL)))
+        return false;
+
+    if (!(multiPids = virDomainMigrateGetMigrationMultiFdPids(dom, flags))) {
+        vshError(ctl, "%s", _("failed to get multifd pids."));
+        return false;
+    } else {
+        vshPrint(ctl, "%s: %s", _("the multifd pid is"), multiPids);
+    }
+
+    return true;
+}
+
 const vshCmdDef domManagementCmds[] = {
     {.name = "attach-device",
      .handler = cmdAttachDevice,
@@ -15109,6 +15236,24 @@ const vshCmdDef domManagementCmds[] = {
      .handler = cmdDomDirtyRateCalc,
      .opts = opts_domdirtyrate_calc,
      .info = info_domdirtyrate_calc,
+     .flags = 0
+    },
+    {.name = "get-migration-pid",
+     .handler = cmdGetMigrationPid,
+     .opts = opts_get_migration_pid,
+     .info = info_get_migration_pid,
+     .flags = 0
+    },
+    {.name = "pinmigrationthread",
+     .handler = cmdPinMigrationThread,
+     .opts = opts_pin_migration_thread,
+     .info = info_pin_migration_thread,
+     .flags = 0
+    },
+    {.name = "get-migration-multifd-pids",
+     .handler = cmdGetMigrationMultifdPids,
+     .opts = opts_get_migration_multifd_pids,
+     .info = info_get_migration_multifd_pids,
      .flags = 0
     },
     {.name = NULL}

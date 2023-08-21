@@ -5993,6 +5993,181 @@ qemuDomainAddIOThreadCheck(virDomainDefPtr def,
 }
 
 
+static char
+*qemuDomainMigrateGetMigrationPids(virDomainPtr dom,
+                                   unsigned int flags)
+{
+    char *ret = NULL;
+    virDomainObjPtr vm = NULL;
+    qemuDomainObjPrivatePtr priv = NULL;
+
+    virCheckFlags(0, NULL);
+
+    vm = qemuDomainObjFromDomain(dom);
+    if (!vm)
+        goto cleanup;
+
+    if (virDomainMigrateGetMigrationPidsEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    priv = vm->privateData;
+
+    if (priv->migrationPids) {
+        ret = g_strdup(priv->migrationPids);
+        if (!ret)
+            VIR_ERROR(_("failed to strdup migrationPids"));
+    }
+
+ cleanup:
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
+
+static char *
+qemuDomainMigrateGetMigrationMultiFdPids(virDomainPtr dom,
+                                         unsigned int flags)
+{
+    char *ret = NULL;
+    virDomainObjPtr vm = NULL;
+    qemuDomainObjPrivatePtr priv = NULL;
+
+    virCheckFlags(0, NULL);
+
+    vm = qemuDomainObjFromDomain(dom);
+    if (!vm)
+        goto cleanup;
+
+    if (virDomainMigrateGetMigrationMultiFdPidsEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    priv = vm->privateData;
+
+    if (priv->migrationMultiFdPids) {
+        ret = g_strdup(priv->migrationMultiFdPids);
+        if (!ret)
+            VIR_ERROR(_("failed to strdup MultiFdPids"));
+    }
+
+cleanup:
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
+
+static int
+qemuDomainPinMigrationThread(virDomainPtr dom,
+                      unsigned char *cpumap,
+                      int maplen)
+{
+    int ret = -1;
+    virQEMUDriverPtr driver = dom->conn->privateData;
+    virQEMUDriverConfigPtr cfg = NULL;
+    virCapsPtr caps = NULL;
+    virDomainObjPtr vm = NULL;
+    virBitmapPtr pcpumap = NULL;
+    virCgroupPtr cgroup_migthread = NULL;
+    qemuDomainObjPrivatePtr priv;
+    int migration_id = 0;
+    virDomainMigrationIDDefPtr migration = NULL;
+    char **multiFdPids = NULL;
+    unsigned int multiFdIndex = 0;
+
+    cfg = virQEMUDriverGetConfig(driver);
+
+    if (!(caps = virQEMUDriverGetCapabilities(driver, false)))
+        goto cleanup;
+
+    if (!(vm = qemuDomainObjFromDomain(dom)))
+        goto cleanup;
+
+    priv = vm->privateData;
+
+    if (virDomainPinMigrationThreadEnsureACL(dom->conn, vm->def) < 0)
+        goto cleanup;
+
+    if (qemuDomainObjBeginJob(driver, vm, QEMU_JOB_QUERY) < 0)
+        goto cleanup;
+
+    if (!(pcpumap = virBitmapNewData(cpumap, maplen)))
+        goto release;
+
+    if (virBitmapIsAllClear(pcpumap)) {
+        virReportError(VIR_ERR_INVALID_ARG, "%s",
+                       _("Empty migration thread cpumap list for pinning"));
+        goto release;
+    }
+
+    virBitmapFree(priv->pcpumap);
+    priv->pcpumap = pcpumap;
+    if (VIR_ALLOC(migration) < 0) {
+        VIR_ERROR(_("alloc migrationIDDefPtr failure"));
+        goto endjob;
+    }
+
+    if (priv->migrationPids != NULL) {
+        if (virStrToLong_i(priv->migrationPids, NULL, 10, &(migration->thread_id)) != 0) {
+            VIR_ERROR(_("migrationPid trans failure, migrationPids = %s"), priv->migrationPids);
+            goto endjob;
+        }
+
+        if (pcpumap) {
+            if (virCgroupHasController(priv->cgroup,
+                                       VIR_CGROUP_CONTROLLER_CPUSET)) {
+                if (virCgroupNewThread(priv->cgroup, VIR_CGROUP_THREAD_MIGRATION_THREAD,
+                                       migration_id, false, &cgroup_migthread) < 0)
+                    goto endjob;
+                if (qemuSetupCgroupCpusetCpus(cgroup_migthread, pcpumap) < 0) {
+                    virReportError(VIR_ERR_OPERATION_INVALID,
+                                   _("failed to set cpuset.cpus in cgroup"
+                                   " for migration thread %d"), migration_id);
+                    goto endjob;
+                }
+            }
+
+            if (virProcessSetAffinity(migration->thread_id, pcpumap) < 0)
+                goto endjob;
+       }
+    }
+
+    /*
+     * set migration multiFd thread affinity
+     */
+    if (priv->migrationMultiFdPids != NULL && pcpumap) {
+        multiFdPids = virStringSplit(priv->migrationMultiFdPids, "/",
+                                     priv->migrationMultiFdCount);
+        for (multiFdIndex = 0; multiFdIndex < (priv->migrationMultiFdCount); multiFdIndex++) {
+            if (virStrToLong_i(multiFdPids[multiFdIndex], NULL, 10, &(migration->thread_id)) != 0) {
+                VIR_ERROR(_("migrationMultiFdPids trans failure, migrationMultiFdPid = %s"),
+                          multiFdPids[multiFdIndex]);
+                goto endjob;
+            }
+            if (virProcessSetAffinity(migration->thread_id, pcpumap) < 0)
+                goto endjob;
+        }
+    }
+
+    ret = 0;
+    goto endjob;
+
+ release:
+    virBitmapFree(pcpumap);
+
+ endjob:
+    qemuDomainObjEndJob(driver, vm);
+
+ cleanup:
+    if (cgroup_migthread)
+        virCgroupFree(&cgroup_migthread);
+    virDomainMigrationIDDefFree(migration);
+    virDomainObjEndAPI(&vm);
+    virObjectUnref(caps);
+    virObjectUnref(cfg);
+    virStringListFree(multiFdPids);
+    return ret;
+}
+
+
 static int
 qemuDomainDelIOThreadCheck(virDomainDefPtr def,
                            unsigned int iothread_id)
@@ -23610,6 +23785,9 @@ static virHypervisorDriver qemuHypervisorDriver = {
     .domainBackupGetXMLDesc = qemuDomainBackupGetXMLDesc, /* 6.0.0 */
     .domainHotpatchManage = qemuDomainHotpatchManage, /* 6.2.0 */
     .domainStartDirtyRateCalc = qemuDomainStartDirtyRateCalc, /* 6.2.0 */
+    .domainPinMigrationThread = qemuDomainPinMigrationThread, /* 6.2.0 */
+    .domainMigrateGetMigrationPids = qemuDomainMigrateGetMigrationPids, /* 6.2.0 */
+    .domainMigrateGetMigrationMultiFdPids = qemuDomainMigrateGetMigrationMultiFdPids, /* 6.2.0 */
 };
 
 

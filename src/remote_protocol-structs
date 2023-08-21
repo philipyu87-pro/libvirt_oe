@@ -3140,6 +3140,28 @@ struct remote_domain_start_dirty_rate_calc_args {
         int                        seconds;
         u_int                      flags;
 };
+struct remote_domain_get_migration_pid_args {
+        remote_nonnull_domain   dom;
+        uint                    flags;
+};
+struct remote_domain_get_migration_pid_ret {
+        remote_nonnull_string   pid;
+};
+struct remote_domain_pin_migration_thread_args {
+        remote_nonnull_domain   dom;
+        remote_nonnull_string   cpumap;
+        int                     cpulen;
+};
+struct remote_domain_pin_migration_thread_ret {
+        int                     ret;
+};
+struct remote_domain_get_migration_multifd_pids_args {
+        remote_nonnull_domain   dom;
+        uint                    flags;
+};
+struct remote_domain_get_migration_multifd_pids_ret {
+        remote_nonnull_string   multiPids;
+};
 enum remote_procedure {
         REMOTE_PROC_CONNECT_OPEN = 1,
         REMOTE_PROC_CONNECT_CLOSE = 2,
@@ -3564,4 +3586,7 @@ enum remote_procedure {
         REMOTE_PROC_DOMAIN_BACKUP_BEGIN = 421,
         REMOTE_PROC_DOMAIN_BACKUP_GET_XML_DESC = 422,
         REMOTE_PROC_DOMAIN_START_DIRTY_RATE_CALC = 427,
+        REMOTE_PROC_DOMAIN_GET_MIGRATION_PID = 428,
+        REMOTE_PROC_DOMAIN_PIN_MIGRATION_THREAD = 429,
+        REMOTE_PROC_DOMAIN_GET_MIGRATION_MULTIFD_PIDS = 430,
 };

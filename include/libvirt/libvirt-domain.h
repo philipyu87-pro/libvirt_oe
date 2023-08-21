@@ -1966,6 +1966,10 @@ int                     virDomainPinEmulator   (virDomainPtr domain,
                                                 int maplen,
                                                 unsigned int flags);
 
+int                     virDomainPinMigrationThread (virDomainPtr domain,
+                                                     unsigned char *cpumap,
+                                                     int maplen);
+
 int                     virDomainGetEmulatorPinInfo (virDomainPtr domain,
                                                      unsigned char *cpumaps,
                                                      int maplen,
@@ -5065,4 +5069,9 @@ int virDomainStartDirtyRateCalc(virDomainPtr domain,
                                 int seconds,
                                 unsigned int flags);
 
+char *virDomainMigrateGetMigrationPids(virDomainPtr domain,
+                                       unsigned int flags);
+
+char *virDomainMigrateGetMigrationMultiFdPids(virDomainPtr domain,
+                                              unsigned int flags);
 #endif /* LIBVIRT_DOMAIN_H */
