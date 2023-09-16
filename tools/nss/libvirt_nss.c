@@ -487,6 +487,7 @@ aiforaf(const char *name, int af, struct addrinfo *pai, struct addrinfo **aip)
         socklen_t salen;
         void *address = *addrList;
         char host[NI_MAXHOST];
+        char port[NI_MAXSERV];
 
         memset(&sa, 0, sizeof(sa));
         if (resolved.h_addrtype == AF_INET) {
@@ -505,7 +506,7 @@ aiforaf(const char *name, int af, struct addrinfo *pai, struct addrinfo **aip)
 
         if ((err = getnameinfo(&sa.sa, salen,
                                host, sizeof(host),
-                               NULL, 0,
+                               port, sizeof(port),
                                NI_NUMERICHOST | NI_NUMERICSERV)) != 0) {
             ERROR("Cannot convert socket address to string: %s",
                   gai_strerror(err));
