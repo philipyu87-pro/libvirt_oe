@@ -23,9 +23,7 @@
  * <http://www.gnu.org/licenses/>.
  */
 #include <config.h>
-
 #include "libvirt_nss.h"
-
 #include <resolv.h>
 #include <sys/types.h>
 #include <dirent.h>
