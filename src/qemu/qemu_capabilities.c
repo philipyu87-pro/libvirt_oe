@@ -4509,9 +4509,9 @@ virQEMUCapsFormatCache(virQEMUCapsPtr qemuCaps)
 
     virBufferEscapeString(&buf, "<emulator>%s</emulator>\n",
                           qemuCaps->binary);
-    virBufferAsprintf(&buf, "<qemuctime>%llu</qemuctime>\n",
+    virBufferAsprintf(&buf, "<qemuctime>%lld</qemuctime>\n",
                       (long long)qemuCaps->ctime);
-    virBufferAsprintf(&buf, "<selfctime>%llu</selfctime>\n",
+    virBufferAsprintf(&buf, "<selfctime>%lld</selfctime>\n",
                       (long long)qemuCaps->libvirtCtime);
     virBufferAsprintf(&buf, "<selfvers>%lu</selfvers>\n",
                       (unsigned long)qemuCaps->libvirtVersion);
