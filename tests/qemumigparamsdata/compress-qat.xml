@@ -1,0 +1,6 @@
+<test>
+  <migParams>
+    <param name='compress-level' value='1'/>
+    <param name='compress-with-qat' value='yes'/>
+  </migParams>
+</test>

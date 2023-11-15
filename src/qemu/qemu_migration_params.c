@@ -25,6 +25,7 @@
 #include "virerror.h"
 #include "viralloc.h"
 #include "virstring.h"
+#include "virutil.h"
 
 #include "qemu_alias.h"
 #include "qemu_hotplug.h"
@@ -68,7 +69,7 @@ struct _qemuMigrationParams {
 typedef enum {
     QEMU_MIGRATION_COMPRESS_XBZRLE = 0,
     QEMU_MIGRATION_COMPRESS_MT,
-
+    QEMU_MIGRATION_COMPRESS_QAT,
     QEMU_MIGRATION_COMPRESS_LAST
 } qemuMigrationCompressMethod;
 VIR_ENUM_DECL(qemuMigrationCompressMethod);
@@ -76,6 +77,7 @@ VIR_ENUM_IMPL(qemuMigrationCompressMethod,
               QEMU_MIGRATION_COMPRESS_LAST,
               "xbzrle",
               "mt",
+              "qat",
 );
 
 VIR_ENUM_IMPL(qemuMigrationCapability,
@@ -110,6 +112,7 @@ VIR_ENUM_IMPL(qemuMigrationParam,
               "multifd-channels",
               "migrationpin",
               "compress-method",
+              "compress-with-qat",
 );
 
 typedef struct _qemuMigrationParamsAlwaysOnItem qemuMigrationParamsAlwaysOnItem;
@@ -229,6 +232,7 @@ static const qemuMigrationParamType qemuMigrationParamTypes[] = {
     [QEMU_MIGRATION_PARAM_MULTIFD_CHANNELS] = QEMU_MIGRATION_PARAM_TYPE_INT,
     [QEMU_MIGRATION_PARAM_MIGRATIONPIN] = QEMU_MIGRATION_PARAM_TYPE_STRING,
     [QEMU_MIGRATION_PARAM_COMPRESS_METHOD] = QEMU_MIGRATION_PARAM_TYPE_STRING,
+    [QEMU_MIGRATION_PARAM_COMPRESS_WITH_QAT] = QEMU_MIGRATION_PARAM_TYPE_BOOL,
 };
 G_STATIC_ASSERT(G_N_ELEMENTS(qemuMigrationParamTypes) == QEMU_MIGRATION_PARAM_LAST);
 
@@ -471,6 +475,48 @@ qemuMigrationParamsSetTPString(qemuMigrationParamsPtr migParams,
                                    migParams->params[param].value.s);
 }
 
+static int
+qemuMigrationParamsGetBoolean(qemuMigrationParamsPtr migParams,
+                              qemuMigrationParam param,
+                              virTypedParameterPtr params,
+                              int nparams,
+                              const char *name)
+{
+    int rc;
+    int value;
+
+    if (qemuMigrationParamsCheckType(param, QEMU_MIGRATION_PARAM_TYPE_BOOL) < 0)
+        return -1;
+
+    if (!params)
+        return 0;
+
+    if ((rc = virTypedParamsGetBoolean(params, nparams, name, &value)) < 0)
+        return -1;
+
+    migParams->params[param].value.b = !!value;
+    migParams->params[param].set = !!rc;
+    return 0;
+}
+
+
+static int
+qemuMigrationParamsSetBoolean(qemuMigrationParamsPtr migParams,
+                              qemuMigrationParam param,
+                              virTypedParameterPtr *params,
+                              int *nparams,
+                              int *maxparams,
+                              const char *name)
+{
+    if (qemuMigrationParamsCheckType(param, QEMU_MIGRATION_PARAM_TYPE_BOOL) < 0)
+        return -1;
+
+    if (!migParams->params[param].set)
+        return 0;
+
+    return virTypedParamsAddBoolean(params, nparams, maxparams, name,
+                                    migParams->params[param].value.b ? 1 : 0);
+}
 
 
 static int
@@ -481,6 +527,7 @@ qemuMigrationParamsSetCompression(virTypedParameterPtr params,
 {
     size_t i;
     int method;
+    size_t param;
     qemuMigrationCapability cap;
 
     for (i = 0; i < nparams; i++) {
@@ -508,7 +555,12 @@ qemuMigrationParamsSetCompression(virTypedParameterPtr params,
         case QEMU_MIGRATION_COMPRESS_XBZRLE:
             cap = QEMU_MIGRATION_CAP_XBZRLE;
             break;
-
+        case QEMU_MIGRATION_COMPRESS_QAT:
+            param = QEMU_MIGRATION_PARAM_COMPRESS_WITH_QAT;
+            migParams->params[param].value.b = true;
+            migParams->params[param].set = true;
+            cap = QEMU_MIGRATION_CAP_COMPRESS;
+            break;
         case QEMU_MIGRATION_COMPRESS_MT:
             cap = QEMU_MIGRATION_CAP_COMPRESS;
             break;
@@ -520,13 +572,20 @@ qemuMigrationParamsSetCompression(virTypedParameterPtr params,
         ignore_value(virBitmapSetBit(migParams->caps, cap));
     }
 
-    if ((migParams->params[QEMU_MIGRATION_PARAM_COMPRESS_LEVEL].set ||
-         migParams->params[QEMU_MIGRATION_PARAM_COMPRESS_THREADS].set ||
+    if ((migParams->params[QEMU_MIGRATION_PARAM_COMPRESS_THREADS].set ||
          migParams->params[QEMU_MIGRATION_PARAM_DECOMPRESS_THREADS].set ||
          migParams->params[QEMU_MIGRATION_PARAM_COMPRESS_METHOD].set) &&
         !(migParams->compMethods & (1ULL << QEMU_MIGRATION_COMPRESS_MT))) {
         virReportError(VIR_ERR_INVALID_ARG, "%s",
                        _("Turn multithread compression on to tune it"));
+        return -1;
+    }
+
+    if (migParams->params[QEMU_MIGRATION_PARAM_COMPRESS_LEVEL].set &&
+        !(migParams->compMethods & (1ULL << QEMU_MIGRATION_COMPRESS_MT |
+                                    1ULL <<  QEMU_MIGRATION_COMPRESS_QAT))) {
+        virReportError(VIR_ERR_INVALID_ARG, "%s",
+                       _("Turn multithread or qat compression on to tune it"));
         return -1;
     }
 
@@ -605,6 +664,9 @@ qemuMigrationParamsFromFlags(virTypedParameterPtr params,
             break;
 
         case QEMU_MIGRATION_PARAM_TYPE_BOOL:
+            if (qemuMigrationParamsGetBoolean(migParams, item->param, params,
+                                              nparams, item->typedParam) < 0)
+                goto error;
             break;
 
         case QEMU_MIGRATION_PARAM_TYPE_STRING:
@@ -685,6 +747,10 @@ qemuMigrationParamsDump(qemuMigrationParamsPtr migParams,
             break;
 
         case QEMU_MIGRATION_PARAM_TYPE_BOOL:
+            if (qemuMigrationParamsSetBoolean(migParams, item->param,
+                                              params, nparams, maxparams,
+                                              item->typedParam) < 0)
+                return -1;
             break;
 
         case QEMU_MIGRATION_PARAM_TYPE_STRING:
