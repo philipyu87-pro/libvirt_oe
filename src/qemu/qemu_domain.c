@@ -4230,6 +4230,10 @@ qemuDomainDefAddDefaultDevices(virQEMUDriver *driver,
         break;
 
     case VIR_ARCH_LOONGARCH64:
+	addPCIeRoot = true;
+	break;
+
+    case VIR_ARCH_SW_64:
         addPCIeRoot = true;
         break;
 
@@ -8972,6 +8976,19 @@ qemuDomainMachineIsMipsMalta(const char *machine,
     return false;
 }
 
+static bool
+qemuDomainMachineIsSW64(const char *machine,
+                        const virArch arch)
+{
+    if (!ARCH_IS_SW64(arch))
+        return false;
+
+    if (STRPREFIX(machine, "core"))
+        return true;
+
+    return false;
+}
+
 
 /* You should normally avoid this function and use
  * qemuDomainHasBuiltinIDE() instead. */
@@ -9056,6 +9073,13 @@ bool
 qemuDomainIsLoongArchVirt(const virDomainDef *def)
 {
     return qemuDomainMachineIsLoongArchVirt(def->os.machine, def->os.arch);
+}
+
+
+bool
+qemuDomainIsSW64(const virDomainDef *def)
+{
+    return qemuDomainMachineIsSW64(def->os.machine, def->os.arch);
 }
 
 
