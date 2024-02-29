@@ -11128,6 +11128,10 @@ static const vshCmdOptDef opts_migrate[] = {
      .type = VSH_OT_INT,
      .help = N_("compress level for zstd compression")
     },
+    {.name = "comp-algorithm",
+     .type = VSH_OT_STRING,
+     .help = N_("migration compression algorithm")
+    },
     {.name = NULL}
 };
 
@@ -11318,6 +11322,13 @@ doMigrate(void *opaque)
                                     ullOpt) < 0)
             goto save_error;
     }
+
+    if (vshCommandOptStringReq(ctl, cmd, "comp-algorithm", &opt) < 0)
+        goto out;
+    if (opt &&
+        virTypedParamsAddString(&params, &nparams, &maxparams,
+                                VIR_MIGRATE_PARAM_COMPRESSION_ALGORITHM, opt) < 0)
+        goto save_error;
 
     if (vshCommandOptStringReq(ctl, cmd, "xml", &opt) < 0)
         goto out;
