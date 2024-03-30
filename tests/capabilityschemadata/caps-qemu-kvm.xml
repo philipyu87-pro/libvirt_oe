@@ -8,7 +8,7 @@
       <vendor>Intel</vendor>
       <microcode version='45'/>
       <counter name='tsc' frequency='2596991000' scaling='no'/>
-      <topology sockets='1' dies='1' cores='8' threads='1'/>
+      <topology sockets='1' dies='1' clusters='1' cores='8' threads='1'/>
       <maxphysaddr mode='emulate' bits='39'/>
       <feature name='vme'/>
       <feature name='ds'/>
