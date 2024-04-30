@@ -23,6 +23,7 @@
 
 #include <config.h>
 
+#include "virfile.h"
 #include "viralloc.h"
 #include "cpu.h"
 #include "cpu_sw64.h"
@@ -32,6 +33,7 @@
 
 #define VIR_FROM_THIS VIR_FROM_CPU
 #define ARRAY_CARDINALITY(Array) (sizeof(Array) / sizeof(*(Array)))
+#define CPUINFO_PATH "/proc/cpuinfo"
 
 static const virArch archs[] = { VIR_ARCH_SW_64 };
 
@@ -167,10 +169,92 @@ sw64LoadMap(void)
 }
 
 static int
+sw64CPUParseCpuModeString(const char *str,
+                         const char *prefix,
+                         unsigned int *mode)
+{
+    char *p;
+    unsigned int ui = -1;
+    /* If the string doesn't start with the expected prefix, then
+     * we're not looking at the right string and we should move on */
+    if (!STRPREFIX(str, prefix))
+        return 1;
+    /* Skip the prefix */
+    str += strlen(prefix);
+
+    /* Skip all whitespace */
+    while (g_ascii_isspace(*str))
+        str++;
+    if (*str == '\0')
+        goto error;
+
+    /* Skip the colon. If anything but a colon is found, then we're
+     * not looking at the right string and we should move on */
+    if (*str != ':')
+        return 1;
+    str++;
+
+    /* Skip all whitespace */
+    while (g_ascii_isspace(*str))
+        str++;
+    if (*str == '\0')
+        goto error;
+
+    if (virStrToLong_ui(str, &p, 10, &ui) < 0 ||
+        (*p != '.' && *p != '\0' && !g_ascii_isspace(*p))) {
+        goto error;
+    }
+
+    *mode = ui;
+    return 0;
+
+ error:
+    virReportError(VIR_ERR_INTERNAL_ERROR,
+                   _("Missing or invalid CPU variation in %s"),
+                   CPUINFO_PATH);
+    return -1;
+}
+
+static int
+sw64CPUParseCpuMode(FILE *cpuinfo, unsigned int *mode)
+{
+    const char *prefix = "cpu variation";
+    char line[1024];
+
+    while (fgets(line, sizeof(line), cpuinfo) != NULL) {
+        if (sw64CPUParseCpuModeString(line, prefix, mode) < 0)
+            return -1;
+    }
+
+    return 0;
+}
+
+
+static int
 virCPUsw64GetHost(virCPUDef *cpu ATTRIBUTE_UNUSED,
                   virDomainCapsCPUModels *models ATTRIBUTE_UNUSED)
 {
-    return 0;
+    int ret = -1;
+    unsigned int mode;
+    FILE *cpuinfo = fopen(CPUINFO_PATH, "r");
+    if (!cpuinfo) {
+        virReportSystemError(errno,
+                             _("cannot open %s"), CPUINFO_PATH);
+       return -1;
+    }
+
+    ret = sw64CPUParseCpuMode(cpuinfo, &mode);
+    if (ret < 0)
+        goto cleanup;
+
+    if (mode == 3)
+        cpu->model = g_strdup("core3");
+    else if (mode == 4)
+        cpu->model = g_strdup("core4");
+
+ cleanup:
+    VIR_FORCE_FCLOSE(cpuinfo);
+    return ret;
 }
 
 static int
