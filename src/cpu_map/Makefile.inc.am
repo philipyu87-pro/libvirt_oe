@@ -78,6 +78,8 @@ cpumap_DATA = \
 	cpu_map/arm_FT-2000plus.xml \
 	cpu_map/arm_Tengyun-S2500.xml \
 	cpu_map/arm_Tengyun-S5000C.xml \
+    cpu_map/sw64_core3.xml \
+    cpu_map/sw64_core4.xml \
 	$(NULL)
 
 EXTRA_DIST += $(cpumap_DATA)

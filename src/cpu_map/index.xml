@@ -85,6 +85,11 @@
     <include filename="ppc64_POWERPC_e6500.xml"/>
   </arch>
 
+  <arch name='sw64'>
+    <include filename="sw64_core3.xml"/>
+    <include filename="sw64_core4.xml"/>
+  </arch>
+
   <arch name='arm'>
     <include filename='arm_features.xml'/>
     <include filename="arm_vendors.xml"/>
