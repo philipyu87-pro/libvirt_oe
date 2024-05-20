@@ -13018,7 +13018,7 @@ qemuDomainMachineHasBuiltinIDE(const char *machine,
     return qemuDomainMachineIsI440FX(machine, arch) ||
         STREQ(machine, "malta") ||
         STREQ(machine, "sun4u") ||
-        STREQ(machine, "core3") ||
+        STRPREFIX(machine, "core") ||
         STREQ(machine, "g3beige") ||
         STREQ(machine, "loongson7a");
 }
