@@ -5650,6 +5650,9 @@ qemuDomainControllerDefPostParse(virDomainControllerDef *cont,
             } else if (ARCH_IS_LOONGARCH(def->os.arch)) {
                 if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_QEMU_XHCI))
                     cont->model = VIR_DOMAIN_CONTROLLER_MODEL_USB_QEMU_XHCI;
+            } else if (def->os.arch == VIR_ARCH_SW_64) {
+                if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_QEMU_XHCI))
+                    cont->model = VIR_DOMAIN_CONTROLLER_MODEL_USB_QEMU_XHCI;
             }
         }
         /* forbid usb model 'qusb1' and 'qusb2' in this kind of hyperviosr */
