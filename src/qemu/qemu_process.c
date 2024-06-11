@@ -6811,14 +6811,14 @@ qemuProcessUpdateSEVInfo(virDomainObj *vm)
      * mandatory on QEMU cmdline
      */
     sevCaps = virQEMUCapsGetSEVCapabilities(qemuCaps);
-    if (!sev->haveCbitpos) {
-        sev->cbitpos = sevCaps->cbitpos;
-        sev->haveCbitpos = true;
+    if (!sev->common.haveCbitpos) {
+        sev->common.cbitpos = sevCaps->cbitpos;
+        sev->common.haveCbitpos = true;
     }
 
-    if (!sev->haveReducedPhysBits) {
-        sev->reduced_phys_bits = sevCaps->reduced_phys_bits;
-        sev->haveReducedPhysBits = true;
+    if (!sev->common.haveReducedPhysBits) {
+        sev->common.reduced_phys_bits = sevCaps->reduced_phys_bits;
+        sev->common.haveReducedPhysBits = true;
     }
 
     return 0;
@@ -8636,9 +8636,9 @@ qemuProcessKill(virDomainObj *vm, unsigned int flags)
     }
 
     /* Request an extra delay of two seconds per current nhostdevs
-     * to be safe against stalls by the kernel freeing up the resources 
-     * At the same time, Calculate the extra waiting delay required by the 
-     * VM specifications. The unpin time during device passthrough is 
+     * to be safe against stalls by the kernel freeing up the resources
+     * At the same time, Calculate the extra waiting delay required by the
+     * VM specifications. The unpin time during device passthrough is
      * related to the momory */
     extraWaitingTime = vm->def->nhostdevs * 2;
     if (vm->def->nhostdevs > 0) {
