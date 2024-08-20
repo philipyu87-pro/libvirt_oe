@@ -14033,7 +14033,7 @@ msgid "Show total statistics only"
 msgstr "只显示总体统计数据"
 
 msgid "Show/Set scheduler parameters."
-msgstr "显示/设置日程安排变量"
+msgstr "显示/设置调度程序变量"
 
 msgid "Shows or modifies the XML metadata of a domain."
 msgstr "显示或修改域的 XML 元数据。"
@@ -22385,7 +22385,7 @@ msgid "control domain's outgoing traffics"
 msgstr "控制域的外出流量"
 
 msgid "control or query domain emulator affinity"
-msgstr "控制火车查询域模拟器亲和性"
+msgstr "控制或者查询域模拟器亲和性"
 
 msgid "control or query domain vcpu affinity"
 msgstr "控制或者查询域 vcpu 亲和性"
@@ -33668,7 +33668,7 @@ msgid "show version"
 msgstr "显示版本"
 
 msgid "show/set scheduler parameters"
-msgstr "显示/设置日程安排变量"
+msgstr "显示/设置调度程序变量"
 
 msgid "shut off"
 msgstr "关闭"
