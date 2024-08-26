@@ -5476,6 +5476,25 @@ qemuBuildHostdevMediatedDevStr(const virDomainDef *def,
     return virBufferContentAndReset(&buf);
 }
 
+char *
+qemuBuildHostdevVDPAStr(const virDomainDef *def,
+                        virDomainHostdevDefPtr dev,
+                        virQEMUCapsPtr qemuCaps)
+{
+    g_auto(virBuffer) buf = VIR_BUFFER_INITIALIZER;
+    virDomainHostdevSubsysVDPAPtr vdpa = &dev->source.subsys.u.vdpa;
+    if (!vdpa->devpath) {
+        return NULL;
+    }
+
+    virBufferAdd(&buf, "vhost-vdpa-device-pci", -1);
+    virBufferAsprintf(&buf, ",id=%s", dev->info->alias);
+    virBufferAsprintf(&buf, ",vhostdev=%s", vdpa->devpath);
+    if (qemuBuildDeviceAddressStr(&buf, def, dev->info, qemuCaps) < 0)
+        return NULL;
+    return virBufferContentAndReset(&buf);
+}
+
 static int
 qemuBuildHostdevCommandLine(virCommandPtr cmd,
                             const virDomainDef *def,
@@ -5603,6 +5622,16 @@ qemuBuildHostdevCommandLine(virCommandPtr cmd,
             if (!(devstr =
                   qemuBuildHostdevMediatedDevStr(def, hostdev, qemuCaps)))
                 return -1;
+            virCommandAddArg(cmd, devstr);
+
+            break;
+
+        /* VDPA */
+        case VIR_DOMAIN_HOSTDEV_SUBSYS_TYPE_VDPA:
+            virCommandAddArg(cmd, "-device");
+            if (!(devstr = qemuBuildHostdevVDPAStr(def, hostdev, qemuCaps))) {
+                return -1;
+            }
             virCommandAddArg(cmd, devstr);
 
             break;
@@ -6882,13 +6911,16 @@ qemuBuildCpuCommandLine(virCommandPtr cmd,
         for (i = 0; i < VIR_DOMAIN_KVM_LAST; i++) {
             switch ((virDomainKVM) i) {
             case VIR_DOMAIN_KVM_HIDDEN:
-                if (def->kvm_features[i] == VIR_TRISTATE_SWITCH_ON)
+                if (def->kvm_features->features[i] == VIR_TRISTATE_SWITCH_ON)
                     virBufferAddLit(&buf, ",kvm=off");
                 break;
 
             case VIR_DOMAIN_KVM_DEDICATED:
-                if (def->kvm_features[i] == VIR_TRISTATE_SWITCH_ON)
+                if (def->kvm_features->features[i] == VIR_TRISTATE_SWITCH_ON)
                     virBufferAddLit(&buf, ",kvm-hint-dedicated=on");
+                break;
+
+            case VIR_DOMAIN_KVM_DIRTY_RING:
                 break;
 
             /* coverity[dead_error_begin] */
@@ -7234,6 +7266,8 @@ qemuBuildMachineCommandLine(virCommandPtr cmd,
 
     if (def->sev)
         virBufferAddLit(&buf, ",memory-encryption=sev0");
+    if (def->cvm)
+        virBufferAddLit(&buf, ",kvm-type=cvm");
 
     if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_BLOCKDEV)) {
         if (priv->pflash0)
@@ -7263,6 +7297,15 @@ qemuBuildAccelCommandLine(virCommand *cmd,
 
     case VIR_DOMAIN_VIRT_KVM:
         virBufferAddLit(&buf, "kvm");
+        /*
+         * only handle the kvm case, tcg case use the legacy style
+         * not that either kvm or tcg can be specified by libvirt
+         * so do not worry about the conflict of specifying both
+         * */
+        if (def->features[VIR_DOMAIN_FEATURE_KVM] == VIR_TRISTATE_SWITCH_ON &&
+            def->kvm_features->features[VIR_DOMAIN_KVM_DIRTY_RING] == VIR_TRISTATE_SWITCH_ON) {
+            virBufferAsprintf(&buf, ",dirty-ring-size=%d", def->kvm_features->dirty_ring_size);
+        }
         break;
 
     case VIR_DOMAIN_VIRT_KQEMU:
