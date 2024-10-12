@@ -6114,7 +6114,8 @@ qemuBuildPMCommandLine(virCommand *cmd,
     if (virQEMUCapsMachineSupportsACPI(qemuCaps, def->virtType, def->os.machine) == VIR_TRISTATE_BOOL_ABSENT &&
         (def->os.arch == VIR_ARCH_I686 ||
          def->os.arch == VIR_ARCH_X86_64 ||
-         def->os.arch == VIR_ARCH_AARCH64)) {
+         def->os.arch == VIR_ARCH_AARCH64 ||
+         def->os.arch == VIR_ARCH_SW_64)) {
         if (def->features[VIR_DOMAIN_FEATURE_ACPI] != VIR_TRISTATE_SWITCH_ON)
             virCommandAddArg(cmd, "-no-acpi");
     }
