@@ -334,7 +334,7 @@ enum HardDiskVariant
 #define VBOX_CONTROLLER_SCSI_NAME "SCSI Controller"
 #define VBOX_CONTROLLER_SAS_NAME "SAS Controller"
 
-/* Simplied definitions in vbox_CAPI_*.h */
+/* Simplified definitions in vbox_CAPI_*.h */
 
 typedef void const *PCVBOXXPCOM;
 typedef struct nsISupports nsISupports;

@@ -317,7 +317,7 @@ qemuSaveImageDecompressionStart(virQEMUSaveData *data,
  * Stop decompression process and close both @fd and @intermediatefd if
  * necessary.
  *
- * Returns -1 on errro, 0 on success.
+ * Returns -1 on error, 0 on success.
  */
 int
 qemuSaveImageDecompressionStop(virCommand *cmd,
