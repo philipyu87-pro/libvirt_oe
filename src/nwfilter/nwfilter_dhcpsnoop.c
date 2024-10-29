@@ -935,7 +935,7 @@ virNWFilterSnoopDHCPOpen(const char *ifname, virMacAddr *mac,
          * DHCP response against the one of the VM. Assuming that the
          * bridge learns the VM's MAC address quickly this should not
          * generate much more traffic than if we filtered by VM and
-         * braodcast MAC as well
+         * broadcast MAC as well
          */
         ext_filter = g_strdup(filter);
     }
