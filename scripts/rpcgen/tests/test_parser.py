@@ -56,7 +56,7 @@ def test_parser():
                 XDRUnionCase(
                     "EXEC",
                     XDRDeclarationVariableArray(
-                        XDRTypeString(), "interpretor", "MAXNAMELEN"
+                        XDRTypeString(), "interpreter", "MAXNAMELEN"
                     ),
                 ),
             ],
