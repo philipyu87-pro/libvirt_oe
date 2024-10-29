@@ -5072,7 +5072,7 @@ virDomainDefAddConsoleCompat(virDomainDef *def)
     }
 
     /* When consoles are parsed in 'virDomainDefParseXML' the value of
-     * 'target.port' is overriden by the index of the console in the
+     * 'target.port' is overridden by the index of the console in the
      * 'def->consoles' array. Thus if we are modifying the list here we
      * must ensure that the numbering will be identical as if we've parsed
      * this definition */
