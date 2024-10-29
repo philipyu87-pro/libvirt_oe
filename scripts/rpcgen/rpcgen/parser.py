@@ -268,7 +268,7 @@ class XDRParser:
         pointer = False
         if type(ident) is XDRTokenPunctuation:
             if ident.value != "*":
-                raise Exception("Expected '*' or identifer, but got %s" % ident)
+                raise Exception("Expected '*' or identifier, but got %s" % ident)
             if type(typ) is XDRTypeString or type(typ) is XDRTypeOpaque:
                 raise Exception("Pointer invalid for 'string' and 'opaque' types")
 
@@ -332,7 +332,7 @@ class XDRParser:
                 return XDRTypeUnsignedHyper()
             else:
                 # Bare 'unsigned' isn't allowed by 'type-specifier'
-                # grammer in RFC 1014, but rpcgen allows it
+                # grammar in RFC 1014, but rpcgen allows it
                 return XDRTypeUnsignedInt()
 
         if typ.value == "void":

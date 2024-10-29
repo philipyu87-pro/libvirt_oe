@@ -22,7 +22,7 @@ case TEXT:
 case DATA:
    string creator<MAXNAMELEN>; /* data creator */
 case EXEC:
-   string interpretor<MAXNAMELEN>; /* program interpretor */
+   string interpreter<MAXNAMELEN>; /* program interpreter */
 };
 /*
  * A complete file:

@@ -80,7 +80,7 @@ def test_lexer():
         XDRTokenIdentifier(line=24, column=5, value="EXEC"),
         XDRTokenPunctuation(line=24, column=9, value=":"),
         XDRTokenIdentifier(line=25, column=3, value="string"),
-        XDRTokenIdentifier(line=25, column=10, value="interpretor"),
+        XDRTokenIdentifier(line=25, column=10, value="interpreter"),
         XDRTokenPunctuation(line=25, column=21, value="<"),
         XDRTokenIdentifier(line=25, column=22, value="MAXNAMELEN"),
         XDRTokenPunctuation(line=25, column=32, value=">"),

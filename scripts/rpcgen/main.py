@@ -47,7 +47,7 @@ def main():
         #
         # We can delete this in a few years, once we
         # know users won't have a previously generated
-        # readonly copy lieing around.
+        # readonly copy lying around.
         try:
             os.unlink(args.output)
         except Exception:
