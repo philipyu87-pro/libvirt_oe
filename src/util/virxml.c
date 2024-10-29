@@ -1112,7 +1112,7 @@ catchXMLError(void *ctx, const char *msg G_GNUC_UNUSED, ...)
  * guarantees that the XML document contains a root element.
  *
  * If @rootelement is not NULL, the name of the root element of the parsed XML
- * is vaidated against
+ * is validated against
  *
  * Returns parsed XML document.
  */

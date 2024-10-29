@@ -512,7 +512,7 @@ virDomainCheckpointGetParent(virDomainCheckpointPtr checkpoint,
  * If @flags includes VIR_DOMAIN_CHECKPOINT_DELETE_CHILDREN, then any
  * descendant checkpoints are also deleted. If @flags includes
  * VIR_DOMAIN_CHECKPOINT_DELETE_CHILDREN_ONLY, then any descendant
- * checkepoints are deleted, but this checkpoint remains. These two
+ * checkpoints are deleted, but this checkpoint remains. These two
  * flags are mutually exclusive.
  *
  * If @flags includes VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY, then
