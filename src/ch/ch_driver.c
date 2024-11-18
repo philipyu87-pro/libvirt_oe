@@ -38,6 +38,7 @@
 #include "virutil.h"
 #include "viruuid.h"
 #include "virnuma.h"
+#include "virhostmem.h"
 
 #define VIR_FROM_THIS VIR_FROM_CH
 
@@ -1685,6 +1686,18 @@ chDomainSetNumaParameters(virDomainPtr dom,
     virDomainObjEndAPI(&vm);
     return ret;
 }
+static int
+chNodeGetMemoryStats(virConnectPtr conn,
+                     int cellNum,
+                     virNodeMemoryStatsPtr params,
+                     int *nparams,
+                     unsigned int flags)
+{
+    if (virNodeGetMemoryStatsEnsureACL(conn) < 0)
+        return -1;
+    return virHostMemGetStats(cellNum, params, nparams, flags);
+}
+
 
 /* Function Tables */
 static virHypervisorDriver chHypervisorDriver = {
@@ -1734,6 +1747,7 @@ static virHypervisorDriver chHypervisorDriver = {
     .nodeGetCPUMap = chNodeGetCPUMap,                       /* 8.0.0 */
     .domainSetNumaParameters = chDomainSetNumaParameters,   /* 8.1.0 */
     .domainGetNumaParameters = chDomainGetNumaParameters,   /* 8.1.0 */
+    .nodeGetMemoryStats = chNodeGetMemoryStats,             /* 10.10.0 */
 };
 
 static virConnectDriver chConnectDriver = {
