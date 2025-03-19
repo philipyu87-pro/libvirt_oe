@@ -1199,7 +1199,8 @@ qemuValidateDomainDef(const virDomainDef *def,
     /* On aarch64, ACPI requires UEFI */
     if (def->features[VIR_DOMAIN_FEATURE_ACPI] == VIR_TRISTATE_SWITCH_ON &&
         def->os.arch == VIR_ARCH_AARCH64 &&
-        (def->os.firmware != VIR_DOMAIN_OS_DEF_FIRMWARE_EFI &&
+        (def->os.firmware != VIR_DOMAIN_OS_DEF_FIRMWARE_EFI && 
+        def->os.firmware != VIR_DOMAIN_OS_DEF_FIRMWARE_NONE &&
          !virDomainDefHasOldStyleUEFI(def))) {
         if (!isCvm || def->os.firmware != VIR_DOMAIN_OS_DEF_FIRMWARE_NONE) { 
             virReportError(VIR_ERR_CONFIG_UNSUPPORTED, "%s",
