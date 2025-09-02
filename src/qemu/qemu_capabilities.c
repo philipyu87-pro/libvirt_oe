@@ -701,6 +701,9 @@ VIR_ENUM_IMPL(virQEMUCaps,
               "smp-clusters", /* QEMU_CAPS_SMP_CLUSTERS */
               "tmm-guest", /* QEMU_CAPS_VIRTCCA */
               "rme-guest", /* QEMU_CAPS_CCA_GUEST */
+
+              /* 455 */
+              "machine.virt.aia", /* QEMU_CAPS_MACHINE_VIRT_AIA */
     );
 
 
@@ -1731,6 +1734,7 @@ static struct virQEMUCapsStringFlags virQEMUCapsMachinePropsPSeries[] = {
 
 static struct virQEMUCapsStringFlags virQEMUCapsMachinePropsVirt[] = {
     { "iommu", QEMU_CAPS_MACHINE_VIRT_IOMMU },
+    { "aia", QEMU_CAPS_MACHINE_VIRT_AIA },
 };
 
 static struct virQEMUCapsStringFlags virQEMUCapsMachinePropsGeneric[] = {
