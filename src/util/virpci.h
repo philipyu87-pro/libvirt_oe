@@ -50,8 +50,6 @@ struct _virZPCIDeviceAddress {
     /* Don't forget to update virPCIDeviceAddressCopy if needed. */
 };
 
-#define VIR_PCI_DEVICE_ADDRESS_FMT "%04x:%02x:%02x.%d"
-
 /* Represents format of PF's phys_port_name in switchdev mode:
  * 'p%u' or 'p%us%u'. New line checked since value is read from sysfs file.
  */
