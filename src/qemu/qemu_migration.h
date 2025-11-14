@@ -62,7 +62,8 @@
      VIR_MIGRATE_NON_SHARED_SYNCHRONOUS_WRITES | \
      VIR_MIGRATE_POSTCOPY_RESUME | \
      VIR_MIGRATE_ZEROCOPY | \
-     VIR_MIGRATE_RETURNPATH | \
+     VIR_MIGRATE_RETURNPATH |\
+     VIR_MIGRATE_LDST | \
      0)
 
 /* All supported migration parameters and their types. */
