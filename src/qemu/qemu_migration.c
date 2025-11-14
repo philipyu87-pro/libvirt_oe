@@ -2231,7 +2231,6 @@ qemuMigrationDstCheckProtocol(virQEMUCaps *qemuCaps,
             return -1;
         }
     } else if (!STRPREFIX(migrateFrom, "tcp") &&
-               !STRPREFIX(migrateFrom, "ham") &&
                !STRPREFIX(migrateFrom, "hcom") &&
                !STRPREFIX(migrateFrom, "urma") &&
                !STRPREFIX(migrateFrom, "exec") &&
@@ -3795,7 +3794,6 @@ qemuMigrationDstPrepareDirect(virQEMUDriver *driver,
         }
 
         if (STRNEQ(uri->scheme, "tcp") &&
-            STRNEQ(uri->scheme, "ham") &&
             STRNEQ(uri->scheme, "hcom") &&
             STRNEQ(uri->scheme, "urma") &&
             STRNEQ(uri->scheme, "rdma") &&
@@ -5215,7 +5213,6 @@ qemuMigrationSrcPerformNative(virQEMUDriver *driver,
          * itself.
          */
         if (STREQ(uribits->scheme, "rdma") ||
-            STREQ(uribits->scheme, "ham") ||
             STREQ(uribits->scheme, "hcom") ||
             STREQ(uribits->scheme, "urma") ||
             (flags & VIR_MIGRATE_PARALLEL))
