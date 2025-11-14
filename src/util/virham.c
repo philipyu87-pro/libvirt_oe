@@ -22,6 +22,7 @@ VIR_LOG_INIT("util.ham");
 
 static unsigned long long virHamCancelledTimeout = VIR_HAM_CANCELLED_TIMEOUT;
 static uint16_t virHamRackIpcTimeout = VIR_HAM_RACK_IPC_TIMEOUT;
+static unsigned long long virHamSecondTransToMillisecond = VIR_HAM_SECOND_TRANS_TO_MILLISECOND;
 
 typedef int (*virHamRackIpcClientStart)(uint16_t timeout);
 
