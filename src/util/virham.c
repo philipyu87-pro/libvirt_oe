@@ -232,5 +232,5 @@ virHamSetupTimeOut(unsigned long long cancelledTimeout, uint16_t rackIpcTimeout)
 
 unsigned long long
 virHamGetCancelledTimeout(void){
-    return virHamCancelledTimeout * virHamSecondTransToMillisecond;
+    return virHamCancelledTimeout * VIR_HAM_SECOND_TRANS_TO_MILLISECOND;
 }
