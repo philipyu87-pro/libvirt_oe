@@ -4,12 +4,12 @@
  * Copyright (C) 2025 Huawei Technologies Co., Ltd
  */
 
-#include <dlfcn.h>
+#include "virham.h"
 
+#include <dlfcn.h>
 #include "viralloc.h"
 #include "virerror.h"
 #include "virfile.h"
-#include "virham.h"
 #include "virjson.h"
 #include "virlog.h"
 
@@ -231,5 +231,5 @@ virHamSetupTimeOut(unsigned long long cancelledTimeout, uint16_t rackIpcTimeout)
 
 unsigned long long
 virHamGetCancelledTimeout(void){
-    return virHamCancelledTimeout * 1000;
+    return virHamCancelledTimeout * VIR_HAM_SECOND_TRANS_TO_MILLISECOND;
 }
