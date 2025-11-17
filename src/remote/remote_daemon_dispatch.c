@@ -4748,22 +4748,22 @@ qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
                                       qemu_domain_monitor_command_async_ret *ret)
 {
     virDomainPtr dom = NULL;
-    int rv = 0;
+    int rv = -1;
     virConnectPtr conn = remoteGetHypervisorConn(client);
 
-    if (!conn) {
-        rv  = -1;
-    }
+    if (!conn)
+        goto cleanup;
 
-    if (rv == 0 && !(dom = get_nonnull_domain(conn, args->dom))){
-        rv  = -1;
-    }
+    if (!(dom = get_nonnull_domain(conn, args->dom)))
+        goto cleanup;
 
-    if (rv == 0 && virDomainQemuMonitorCommandAsync(dom, args->cmd, &ret->result,
-                                                    args->asyncJob) < 0){
-        rv  = -1;
-    }
+    if (virDomainQemuMonitorCommandAsync(dom, args->cmd, &ret->result,
+                                         args->asyncJob) < 0)
+        goto cleanup;
 
+    rv = 0;
+
+ cleanup:
     if (rv < 0)
         virNetMessageSaveError(rerr);
     virObjectUnref(dom);
