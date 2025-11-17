@@ -185,27 +185,32 @@ qemuHamGetBorrowReq(qemuHamMigrationInfo *hamInfo, qemuHamRamInfo *ramInfo)
     unsigned int i;
 
     if (virJSONValueObjectAppendString(borrowReq, "action", "borrow") < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add action to borrow request json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to add action to borrow request json object"));
         return NULL;
     }
 
     if (virJSONValueObjectAppendString(borrowReq, "srcHostname", hamInfo->srcHostname) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add srcHostname to borrow request json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to add srcHostname to borrow request json object"));
         return NULL;
     }
 
     if (virJSONValueObjectAppendNumberInt(borrowReq, "srcPid", hamInfo->srcPid) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add srcPid to borrow request json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to add srcPid to borrow request json object"));
         return NULL;
     }
 
     if (virJSONValueObjectAppendString(borrowReq, "dstHostname", hamInfo->dstHostname) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add dstHostname to borrow request json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to add dstHostname to borrow request json object"));
         return NULL;
     }
 
     if (virJSONValueObjectAppendNumberInt(borrowReq, "dstPid", hamInfo->dstPid) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add dstPid to borrow request json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to add dstPid to borrow request json object"));
         return NULL;
     }
 
@@ -214,23 +219,27 @@ qemuHamGetBorrowReq(qemuHamMigrationInfo *hamInfo, qemuHamRamInfo *ramInfo)
         qemuHamRamBlock *block = ramInfo->blocks + i;
 
         if (virJSONValueObjectAppendNumberUlong(va, "start", block->hva) < 0) {
-            virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add start to va json object"));
+            virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                           _("failed to add start to va json object"));
             return NULL;
         }
 
         if (virJSONValueObjectAppendNumberUlong(va, "length", block->size) < 0) {
-            virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add length to va json object"));
+            virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                           _("failed to add length to va json object"));
             return NULL;
         }
 
         if (virJSONValueArrayAppend(valist, &va) < 0) {
-            virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add va to valist json array"));
+            virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                           _("failed to add va to valist json array"));
             return NULL;
         }
     }
 
     if (virJSONValueObjectAppend(borrowReq, "valist", &valist) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to add valist to borrow request json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to add valist to borrow request json object"));
         return NULL;
     }
 
@@ -250,44 +259,52 @@ qemuHamGetBorrowInfo(qemuHamMigrationInfo *hamInfo,
     unsigned int i;
 
     if (!(resp = virJSONValueFromString(respStr))) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("failed to parse borrow info response to json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to parse borrow info response to json object"));
         return -1;
     }
 
     if (virJSONValueObjectGetNumberInt(resp, "code", &code) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("'code' missing in borrow info response"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("'code' missing in borrow info response"));
         return -1;
     }
 
     if (code != HTTPS_SUCCESS) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, _("borrow info request failed with code %1$d"), code);
+        virReportError(VIR_ERR_INTERNAL_ERROR,
+                       _("borrow info request failed with code %1$d"), code);
         return -1;
     }
 
     if (!(message = virJSONValueObjectGet(resp, "message"))) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("'message' missing in borrow info response"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("'message' missing in borrow info response"));
         return -1;
     }
 
     if (!(name = virJSONValueObjectGetString(message, "name"))) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("'name' missing in message json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("'name' missing in message json object"));
         return -1;
     }
 
     hamInfo->name = g_strdup(name);
 
     if (virJSONValueObjectGetNumberUint(message, "scna", &ramInfo->scna) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("'scna' missing in message json object"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("'scna' missing in message json object"));
         return -1;
     }
 
     if (!(numaIdsArray = virJSONValueObjectGetArray(message, "numaIds"))) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("'numaIds' was missing or not an array"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("'numaIds' was missing or not an array"));
         return -1;
     }
 
     if (ramInfo->num != virJSONValueArraySize(numaIdsArray)) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("number of numa mismatch with number of block"));
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("number of numa mismatch with number of block"));
         return -1;
     }
 
@@ -301,7 +318,8 @@ qemuHamGetBorrowInfo(qemuHamMigrationInfo *hamInfo,
         }
 
         if (virJSONValueGetNumberUint(entry, &block->numaId) < 0) {
-            virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("missing or invalid element of numaIds array"));
+            virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                           _("missing or invalid element of numaIds array"));
             return -1;
         }
     }
@@ -493,7 +511,7 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
     g_autoptr(qemuHamRamInfo) ramInfo = NULL;
     g_autofree char *req = NULL;
     g_autofree char *resp = NULL;
-    int ret = 0;
+    int ret = -1;
 
     if (cookieout && cookieoutlen &&
         cookieout[cookieoutlen-1] != '\0') {
@@ -533,41 +551,48 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
 
     ddomain = virGetDomain(dconn, dname, duuid, -1);
 
-    if (ret == 0  && !(ramInfo = qemuHamGetRamInfo(ddomain))) {
+    VIR_DEBUG("Begin to get ram info of domain on destination for ham migration");
+    if (!(ramInfo = qemuHamGetRamInfo(ddomain))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get ram info of domain on destination"));
-        ret = -1;
+        goto cleanup;
     }
 
     hamInfo->dstPid = ramInfo->pid;
 
-    if (ret == 0  && !(req = qemuHamGetBorrowReq(hamInfo, ramInfo))) {
+    VIR_DEBUG("Begin to get borrowed numa info for ham migration");
+    if (!(req = qemuHamGetBorrowReq(hamInfo, ramInfo))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to create borrow numa request"));
-        ret = -1;
+        goto cleanup;
     }
+    VIR_INFO("Ham migration borrow numa request: %s", NULLSTR(req));
 
-    if (ret == 0  && !(resp = virHamRackIpcSyncSendAndRecv(req))) {
+    if (!(resp = virHamRackIpcSyncSendAndRecv(req))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get borrow response from RackAgentIpcServer"));
-        ret = -1;
+        goto cleanup;
     }
+    VIR_INFO("Ham migration borrow numa response: %s", NULLSTR(resp));
 
-    if (ret == 0  && qemuHamGetBorrowInfo(hamInfo, ramInfo, resp) < 0) {
+    if (qemuHamGetBorrowInfo(hamInfo, ramInfo, resp) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get borrow info"));
-        ret = -1;
+        goto cleanup;
     }
 
-    if (ret == 0  && qemuHamSendRamInfo(ramInfo, vm) < 0) {
+    VIR_DEBUG("Send ram info to domain on source for ham migration");
+    if (qemuHamSendRamInfo(ramInfo, vm) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to send ram info to domain on source"));
-        ret = -1;
+        goto cleanup;
     }
 
-    if (ddomain) {
+    ret = 0;
+
+ cleanup:
+    if (ddomain)
         virObjectUnref(ddomain);
-    }
 
     return ret;
 }

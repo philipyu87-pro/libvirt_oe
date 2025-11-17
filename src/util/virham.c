@@ -4,11 +4,12 @@
  * Copyright (C) 2025 Huawei Technologies Co., Ltd
  */
 
-#include "virham.h"
 #include <dlfcn.h>
+
 #include "viralloc.h"
 #include "virerror.h"
 #include "virfile.h"
+#include "virham.h"
 #include "virjson.h"
 #include "virlog.h"
 
@@ -84,37 +85,37 @@ virHamRackIpcInitialize(void)
     }
 
     rackIpcClient = g_new0(virHamRackIpcClient, 1);
-    int ret = 0;
 
     if (!(rackIpcClient->start = dlsym(handle, "RackStartIpcClientWithTimeout"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to find symbol 'RackStartIpcClientWithTimeout': %1$s"), dlerror());
-        ret = -1;
+        goto error;
     }
 
-    if (ret == 0 && !(rackIpcClient->syncSend = dlsym(handle, "RackSyncSendForHam"))) {
+    if (!(rackIpcClient->syncSend = dlsym(handle, "RackSyncSendForHam"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to find symbol 'RackSyncSendForHam': %1$s"), dlerror());
-        ret = -1;
+        goto error;
     }
 
-    if (ret == 0 && !(rackIpcClient->asyncSend = dlsym(handle, "RackAsyncSendForHam"))) {
+    if (!(rackIpcClient->asyncSend = dlsym(handle, "RackAsyncSendForHam"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to find symbol 'RackAsyncSendForHam': %1$s"), dlerror());
-        ret = -1;
+        goto error;
     }
 
-    if (ret == 0 && (code = rackIpcClient->start(virHamRackIpcTimeout)) != 0) {
+    if ((code = rackIpcClient->start(virHamRackIpcTimeout)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to start RackIpcClient with code %1$d"), code);
-        ret = -1;
+        goto error;
     }
 
-    if (ret < 0) {
-        dlclose(handle);
-        VIR_FREE(rackIpcClient);
-    }
-    return ret;
+    return 0;
+
+ error:
+    dlclose(handle);
+    VIR_FREE(rackIpcClient);
+    return -1;
 }
 
 char *
