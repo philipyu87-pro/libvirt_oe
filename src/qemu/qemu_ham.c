@@ -580,9 +580,10 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
     virDomainPtr ddomain = NULL;
     int ret = -1;
 
-    if(!qemuHamHandleNumaInfo(hamInfo, ddomain, vm)){
+    if (!qemuHamParseMigrationData(hamInfo, dconn, cookieout, cookieoutlen, &ddomain)){
         goto cleanup;
     }
+
 
     ret = 0;
 
