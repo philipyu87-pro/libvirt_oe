@@ -208,7 +208,7 @@ virHamRackIpcAsyncSendAndRecv(const char *req, virHamRackIpcCallbackDef *callbac
     if (memcpy_s(sendData->buffer, sendData->length, req, sendData->length) !=0){
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to copy request buffer"));
-        return null;
+        return -1;
     }
 
     if ((code = rackIpcClient->asyncSend(sendData, callback)) != 0) {
