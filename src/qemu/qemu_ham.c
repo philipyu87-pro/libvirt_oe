@@ -585,7 +585,7 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
         goto cleanup;
     }
 
-    if(!qemuHamHandleNumaInfo(hamInfo, ddomain, vm) < 0){
+    if(!qemuHamHandleNumaInfo(hamInfo, ddomain, vm)){
         goto cleanup;
     }
 
