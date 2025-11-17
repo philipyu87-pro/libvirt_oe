@@ -591,7 +591,7 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
 
     ret = 0;
 
-    cleanup:
+ cleanup:
     if (ddomain)
         virObjectUnref(ddomain);
 
