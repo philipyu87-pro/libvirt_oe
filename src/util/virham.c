@@ -4,12 +4,12 @@
  * Copyright (C) 2025 Huawei Technologies Co., Ltd
  */
 
-#include "virham.h"
-
 #include <dlfcn.h>
+
 #include "viralloc.h"
 #include "virerror.h"
 #include "virfile.h"
+#include "virham.h"
 #include "virjson.h"
 #include "virlog.h"
 
