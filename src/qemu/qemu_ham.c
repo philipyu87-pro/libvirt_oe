@@ -539,7 +539,9 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
         ret = -1;
     }
 
-    hamInfo->dstPid = ramInfo->pid;
+    if (ret == 0){
+        hamInfo->dstPid = ramInfo->pid;
+    }
 
     if (ret == 0  && !(req = qemuHamGetBorrowReq(hamInfo, ramInfo))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
