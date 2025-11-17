@@ -85,37 +85,37 @@ virHamRackIpcInitialize(void)
     }
 
     rackIpcClient = g_new0(virHamRackIpcClient, 1);
+    int ret = 0;
 
     if (!(rackIpcClient->start = dlsym(handle, "RackStartIpcClientWithTimeout"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to find symbol 'RackStartIpcClientWithTimeout': %1$s"), dlerror());
-        goto error;
+        ret = -1;
     }
 
-    if (!(rackIpcClient->syncSend = dlsym(handle, "RackSyncSendForHam"))) {
+    if (ret == 0 && !(rackIpcClient->syncSend = dlsym(handle, "RackSyncSendForHam"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to find symbol 'RackSyncSendForHam': %1$s"), dlerror());
-        goto error;
+        ret = -1;
     }
 
-    if (!(rackIpcClient->asyncSend = dlsym(handle, "RackAsyncSendForHam"))) {
+    if (ret == 0 && !(rackIpcClient->asyncSend = dlsym(handle, "RackAsyncSendForHam"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to find symbol 'RackAsyncSendForHam': %1$s"), dlerror());
-        goto error;
+        ret = -1;
     }
 
-    if ((code = rackIpcClient->start(virHamRackIpcTimeout)) != 0) {
+    if (ret == 0 && (code = rackIpcClient->start(virHamRackIpcTimeout)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to start RackIpcClient with code %1$d"), code);
-        goto error;
+        ret = -1;
     }
 
-    return 0;
-
- error:
-    dlclose(handle);
-    VIR_FREE(rackIpcClient);
-    return -1;
+    if (ret < 0) {
+        dlclose(handle);
+        VIR_FREE(rackIpcClient);
+    }
+    return ret;
 }
 
 char *

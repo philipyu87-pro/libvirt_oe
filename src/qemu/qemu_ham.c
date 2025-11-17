@@ -493,7 +493,7 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
     g_autoptr(qemuHamRamInfo) ramInfo = NULL;
     g_autofree char *req = NULL;
     g_autofree char *resp = NULL;
-    int ret = -1;
+    int ret = 0;
 
     if (cookieout && cookieoutlen &&
         cookieout[cookieoutlen-1] != '\0') {
@@ -533,48 +533,41 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
 
     ddomain = virGetDomain(dconn, dname, duuid, -1);
 
-    VIR_DEBUG("Begin to get ram info of domain on destination for ham migration");
-    if (!(ramInfo = qemuHamGetRamInfo(ddomain))) {
+    if (ret == 0  && !(ramInfo = qemuHamGetRamInfo(ddomain))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get ram info of domain on destination"));
-        goto cleanup;
+        ret = -1;
     }
 
     hamInfo->dstPid = ramInfo->pid;
 
-    VIR_DEBUG("Begin to get borrowed numa info for ham migration");
-    if (!(req = qemuHamGetBorrowReq(hamInfo, ramInfo))) {
+    if (ret == 0  && !(req = qemuHamGetBorrowReq(hamInfo, ramInfo))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to create borrow numa request"));
-        goto cleanup;
+        ret = -1;
     }
-    VIR_INFO("Ham migration borrow numa request: %s", NULLSTR(req));
 
-    if (!(resp = virHamRackIpcSyncSendAndRecv(req))) {
+    if (ret == 0  && !(resp = virHamRackIpcSyncSendAndRecv(req))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get borrow response from RackAgentIpcServer"));
-        goto cleanup;
+        ret = -1;
     }
-    VIR_INFO("Ham migration borrow numa response: %s", NULLSTR(resp));
 
-    if (qemuHamGetBorrowInfo(hamInfo, ramInfo, resp) < 0) {
+    if (ret == 0  && qemuHamGetBorrowInfo(hamInfo, ramInfo, resp) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get borrow info"));
-        goto cleanup;
+        ret = -1;
     }
 
-    VIR_DEBUG("Send ram info to domain on source for ham migration");
-    if (qemuHamSendRamInfo(ramInfo, vm) < 0) {
+    if (ret == 0  && qemuHamSendRamInfo(ramInfo, vm) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to send ram info to domain on source"));
-        goto cleanup;
+        ret = -1;
     }
 
-    ret = 0;
-
- cleanup:
-    if (ddomain)
+    if (ddomain) {
         virObjectUnref(ddomain);
+    }
 
     return ret;
 }
