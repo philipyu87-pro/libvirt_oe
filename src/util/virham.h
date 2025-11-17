@@ -4,9 +4,7 @@
  * Copyright (C) 2025 Huawei Technologies Co., Ltd
  */
 
-#ifndef VIRHAM_H
-#define VIRHAM_H
-
+#pragma once
 #define VIR_HAM_CANCELLED_TIMEOUT 1
 #define VIR_HAM_RACK_IPC_TIMEOUT 3
 
@@ -27,5 +25,3 @@ void virHamClearAll(const char *hostname);
 unsigned long long virHamGetCancelledTimeout(void);
 
 void virHamSetupTimeOut(unsigned long long cancelledTimeout, uint16_t rackIpcTimeout);
-
-#endif
