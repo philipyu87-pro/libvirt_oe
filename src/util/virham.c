@@ -134,12 +134,7 @@ virHamRackIpcSyncSendAndRecv(const char *req)
 
     sendData->length = strlen(req);
     sendData->buffer = g_malloc0(sendData->length);
-
-    if (memcpy_s(sendData->buffer, sendData->length, req, sendData->length) !=0){
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
-                       _("failed to copy request buffer"));
-        return null;
-    }
+    memcpy(sendData->buffer, req, sendData->length);
 
     if ((code = rackIpcClient->syncSend(sendData, recvData)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
@@ -152,12 +147,8 @@ virHamRackIpcSyncSendAndRecv(const char *req)
                        _("failed to allocate memory of the length %1$u"), recvData->length);
         return NULL;
     }
-    if (memcpy_s(resp, recvData->length + 1, recvData->buffer, recvData->length) != 0){
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
-                       _("failed to copy response buffer"));
-        return null;
-    }
 
+    memcpy(resp, recvData->buffer, recvData->length);
     /* MatrixVirt returned length does not include the string terminator */
     resp[recvData->length] = '\0';
 
@@ -204,12 +195,7 @@ virHamRackIpcAsyncSendAndRecv(const char *req, virHamRackIpcCallbackDef *callbac
 
     sendData->length = strlen(req);
     sendData->buffer = g_malloc0(sendData->length);
-
-    if (memcpy_s(sendData->buffer, sendData->length, req, sendData->length) !=0){
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
-                       _("failed to copy request buffer"));
-        return -1;
-    }
+    memcpy(sendData->buffer, req, sendData->length);
 
     if ((code = rackIpcClient->asyncSend(sendData, callback)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
