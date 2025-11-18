@@ -9,9 +9,9 @@
 #include "viralloc.h"
 #include "virerror.h"
 #include "virfile.h"
-#include "virham.h"
 #include "virjson.h"
 #include "virlog.h"
+#include "virham.h"
 
 #define VIR_FROM_THIS VIR_FROM_NONE
 
