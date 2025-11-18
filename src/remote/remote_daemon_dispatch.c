@@ -2268,8 +2268,9 @@ remoteDispatchDomainGetSchedulerType(virNetServer *server G_GNUC_UNUSED,
     rv = 0;
 
  cleanup:
-    if (rv < 0)
+    if (rv < 0){
         virNetMessageSaveError(rerr);
+    }
     virObjectUnref(dom);
     return rv;
 }
@@ -4735,6 +4736,41 @@ qemuDispatchDomainMonitorCommandWithFiles(virNetServer *server G_GNUC_UNUSED,
     if (rv < 0)
         virNetMessageSaveError(rerr);
     virObjectUnref(dom);
+    return rv;
+}
+
+
+static int
+qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
+                                      virNetServerClient *client,
+                                      virNetMessage *msg G_GNUC_UNUSED,
+                                      struct virNetMessageError *rerr,
+                                      qemu_domain_monitor_command_async_args *args,
+                                      qemu_domain_monitor_command_async_ret *ret)
+{
+    virDomainPtr dom = NULL;
+    int rv = 0;
+    virConnectPtr conn = remoteGetHypervisorConn(client);
+
+    if (!conn) {
+        rv  = -1;
+    }
+
+    if (rv == 0 && !(dom = get_nonnull_domain(conn, args->dom))){
+        rv  = -1;
+    }
+
+    if (rv == 0 && virDomainQemuMonitorCommandAsync(dom, args->cmd, &ret->result,
+                                                    args->asyncJob) < 0){
+        rv  = -1;
+    }
+
+    if (rv < 0) {
+        virNetMessageSaveError(rerr);
+    }
+    if (dom != NULL) {
+        virObjectUnref(dom);
+    }
     return rv;
 }
 
