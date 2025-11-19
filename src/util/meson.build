@@ -111,6 +111,7 @@ util_sources = [
   'virvsock.c',
   'virxml.c',
   'virham.c',
+  'virub.c',
 ]
 
 util_public_sources = files(
