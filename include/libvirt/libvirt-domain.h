@@ -1120,7 +1120,7 @@ typedef enum {
      *
      * Since: 9.10.0
      */
-    VIR_MIGRATE_LDST = (1 << 27),
+    VIR_MIGRATE_LDST = (1 << 23),
 } virDomainMigrateFlags;
 
 

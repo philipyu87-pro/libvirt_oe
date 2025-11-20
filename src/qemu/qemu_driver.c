@@ -52,7 +52,10 @@
 #include "qemu_saveimage.h"
 #include "qemu_snapshot.h"
 #include "qemu_validate.h"
+#ifdef WITH_HAM_MIGRATE
 #include "qemu_ham.h"
+#include "virham.h"
+#endif
 
 #include "virerror.h"
 #include "virlog.h"
@@ -103,7 +106,6 @@
 #include "netdev_bandwidth_conf.h"
 #include "virdomainsnapshotobjlist.h"
 #include "virenum.h"
-#include "virham.h"
 #include "virdomaincheckpointobjlist.h"
 #include "virutil.h"
 #include "backup_conf.h"
@@ -12181,6 +12183,7 @@ qemuDomainAbortJobPostcopy(virDomainObj *vm,
     return rc;
 }
 
+#ifdef WITH_HAM_MIGRATE
 static int
 qemuHamWaitForCancelled(virDomainObj *vm)
 {
@@ -12200,7 +12203,7 @@ qemuHamWaitForCancelled(virDomainObj *vm)
 
     return 0;
 }
-
+#endif
 
 static int
 qemuDomainAbortJobFlags(virDomainPtr dom,
@@ -12229,9 +12232,10 @@ qemuDomainAbortJobFlags(virDomainPtr dom,
         goto endjob;
 
     priv = vm->privateData;
-
+#ifdef WITH_HAM_MIGRATE
     isHam = flags & VIR_DOMAIN_ABORT_JOB_HAM &&
             vm->job->asyncJob == VIR_ASYNC_JOB_MIGRATION_OUT;
+#endif
 
     if (flags & VIR_DOMAIN_ABORT_JOB_POSTCOPY &&
         (vm->job->asyncJob != VIR_ASYNC_JOB_MIGRATION_OUT ||
@@ -12297,10 +12301,10 @@ qemuDomainAbortJobFlags(virDomainPtr dom,
 
  endjob:
     virDomainObjEndJob(vm);
-
+#ifdef WITH_HAM_MIGRATE
     if (isHam && ret == 0)
         ret = qemuHamWaitForCancelled(vm);
-
+#endif
  cleanup:
     virDomainObjEndAPI(&vm);
     return ret;
@@ -13488,9 +13492,9 @@ qemuDomainQemuMonitorCommandAsync(virDomainPtr domain,
         goto cleanup;
 
     qemuDomainObjTaint(driver, vm, VIR_DOMAIN_TAINT_CUSTOM_MONITOR, NULL);
-
+#ifdef WITH_HAM_MIGRATE
     ret = qemuDomainSendQemuMonitorCommandAsync(vm, cmd, result, asyncJob);
-
+#endif
  cleanup:
     virDomainObjEndAPI(&vm);
     return ret;
