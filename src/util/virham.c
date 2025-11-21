@@ -86,6 +86,7 @@ virHamRackIpcInitialize(void)
     }
 
     rackIpcClient = g_new0(virHamRackIpcClient, 1);
+    rackIpcClient->callback = g_new0(virHamRackIpcCallbackDef, 1);
 
     if (!(rackIpcClient->start = dlsym(handle, "RackStartIpcClientWithTimeout"))) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
@@ -136,8 +137,6 @@ virHamRackIpcSyncSendAndRecv(const char *req)
     sendData->length = strlen(req);
     sendData->buffer = g_malloc0(sendData->length);
     memcpy(sendData->buffer, req, sendData->length);
-
-    rackIpcClient->callback = g_new0(virHamRackIpcCallbackDef, 1);
 
     if ((code = rackIpcClient->syncSend(sendData, recvData)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
