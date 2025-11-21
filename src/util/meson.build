@@ -111,11 +111,8 @@ util_sources = [
   'virvsock.c',
   'virxml.c',
   'virub.c',
+  'virham.c',
 ]
-
-if conf.has('WITH_HAM_MIGRATE')
-  util_sources += 'virham.c'
-endif
 
 util_public_sources = files(
   'virerror.c',
