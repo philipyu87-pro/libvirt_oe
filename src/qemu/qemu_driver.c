@@ -12212,10 +12212,12 @@ qemuDomainAbortJobFlags(virDomainPtr dom,
     virDomainObj *vm;
     int ret = -1;
     qemuDomainObjPrivate *priv;
+
 #ifdef WITH_HAM_MIGRATE
     bool isHam = false;
 #endif
     VIR_DEBUG("flags=0x%x", flags);
+
 #ifdef WITH_HAM_MIGRATE
     virCheckFlags(VIR_DOMAIN_ABORT_JOB_POSTCOPY |
                   VIR_DOMAIN_ABORT_JOB_HAM, -1);
@@ -12305,6 +12307,7 @@ qemuDomainAbortJobFlags(virDomainPtr dom,
 
  endjob:
     virDomainObjEndJob(vm);
+
 #ifdef WITH_HAM_MIGRATE
     if (isHam && ret == 0)
         ret = qemuHamWaitForCancelled(vm);

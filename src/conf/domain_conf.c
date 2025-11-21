@@ -4138,6 +4138,7 @@ virDomainObjNew(virDomainXMLOption *xmlopt)
                              _("failed to initialize domain condition"));
         goto error;
     }
+
 #ifdef WITH_HAM_MIGRATE
     if (virCondInit(&domain->hamCond) < 0) {
         virReportSystemError(errno, "%s",
@@ -4145,6 +4146,7 @@ virDomainObjNew(virDomainXMLOption *xmlopt)
         goto error;
     }
 #endif
+
     if (xmlopt->privateData.alloc) {
         domain->privateData = (xmlopt->privateData.alloc)(xmlopt->config.priv);
         if (!domain->privateData)

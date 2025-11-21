@@ -948,6 +948,7 @@ int main(int argc, char **argv) {
     }
 
     daemonSetupNetDevOpenvswitch(config);
+
 #ifdef WITH_HAM_MIGRATE
     virHamSetupTimeOut(config->vir_ham_cancelled_timeout, (uint16_t)config->vir_ham_rack_ipc_timeout);
 #endif
