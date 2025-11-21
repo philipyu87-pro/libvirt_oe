@@ -47,7 +47,7 @@ qemu_driver_sources = [
 
 
 if conf.has('WITH_HAM_MIGRATE')
-  util_sources += 'qemu_ham.c'
+  qemu_driver_sources += 'qemu_ham.c'
 endif
 
 driver_source_files += files(qemu_driver_sources)
