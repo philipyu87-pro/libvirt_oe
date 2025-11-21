@@ -3,7 +3,7 @@
  *
  * Copyright (C) 2025 Huawei Technologies Co., Ltd
  */
-#ifdef WITH_HAM_MIGRATE
+
 #include "qemu_domain.h"
 #include "qemu_ham.h"
 
@@ -596,4 +596,3 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
 
     return ret;
 }
-#endif
