@@ -221,7 +221,6 @@ virDomainQemuMonitorCommandWithFiles(virDomainPtr domain,
  *
  * Since: 9.10.0
  */
-#ifdef WITH_HAM_MIGRATE
 int
 virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
                                  char **result, int asyncJob)
@@ -254,7 +253,6 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
     virDispatchError(conn);
     return -1;
 }
-#endif
 
 /**
  * virDomainQemuAttach:
