@@ -5552,7 +5552,7 @@ remoteDomainQemuMonitorCommandWithFiles(virDomainPtr domain,
     return 0;
 }
 
-#ifdef WITH_HAM_MIGRATE
+
 static int
 remoteDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
                                     char **result, int asyncJob)
@@ -5575,7 +5575,7 @@ remoteDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
 
     return 0;
 }
-#endif
+
 
 static char *
 remoteDomainMigrateBegin3(virDomainPtr domain,
@@ -7810,9 +7810,7 @@ static virHypervisorDriver hypervisor_driver = {
     .domainSnapshotDelete = remoteDomainSnapshotDelete, /* 0.8.0 */
     .domainQemuMonitorCommand = remoteDomainQemuMonitorCommand, /* 0.8.3 */
     .domainQemuMonitorCommandWithFiles = remoteDomainQemuMonitorCommandWithFiles, /* 8.2.0 */
-#ifdef WITH_HAM_MIGRATE
     .domainQemuMonitorCommandAsync = remoteDomainQemuMonitorCommandAsync, /* 9.10.0 */
-#endif
     .domainQemuAttach = remoteDomainQemuAttach, /* 0.9.4 */
     .domainQemuAgentCommand = remoteDomainQemuAgentCommand, /* 0.10.0 */
     .connectDomainQemuMonitorEventRegister = remoteConnectDomainQemuMonitorEventRegister, /* 1.2.3 */

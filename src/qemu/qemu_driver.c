@@ -12215,12 +12215,9 @@ qemuDomainAbortJobFlags(virDomainPtr dom,
     bool isHam = false;
 
     VIR_DEBUG("flags=0x%x", flags);
-#ifdef WITH_HAM_MIGRATE
+
     virCheckFlags(VIR_DOMAIN_ABORT_JOB_POSTCOPY |
                   VIR_DOMAIN_ABORT_JOB_HAM, -1);
-#else
-    virCheckFlags(VIR_DOMAIN_ABORT_JOB_POSTCOPY, -1);
-#endif
 
     if (!(vm = qemuDomainObjFromDomain(dom)))
         goto cleanup;
@@ -13474,7 +13471,7 @@ qemuDomainQemuMonitorCommand(virDomainPtr domain,
     return qemuDomainQemuMonitorCommandWithFiles(domain, cmd, 0, NULL, NULL, NULL, result, flags);
 }
 
-#ifdef WITH_HAM_MIGRATE
+
 static int
 qemuDomainQemuMonitorCommandAsync(virDomainPtr domain,
                                   const char *cmd,
@@ -13495,14 +13492,14 @@ qemuDomainQemuMonitorCommandAsync(virDomainPtr domain,
         goto cleanup;
 
     qemuDomainObjTaint(driver, vm, VIR_DOMAIN_TAINT_CUSTOM_MONITOR, NULL);
-
+#ifdef WITH_HAM_MIGRATE
     ret = qemuDomainSendQemuMonitorCommandAsync(vm, cmd, result, asyncJob);
-
+#endif
  cleanup:
     virDomainObjEndAPI(&vm);
     return ret;
 }
-#endif
+
 
 static int
 qemuDomainOpenConsole(virDomainPtr dom,
@@ -20373,9 +20370,7 @@ static virHypervisorDriver qemuHypervisorDriver = {
     .domainSnapshotDelete = qemuDomainSnapshotDelete, /* 0.8.0 */
     .domainQemuMonitorCommand = qemuDomainQemuMonitorCommand, /* 0.8.3 */
     .domainQemuMonitorCommandWithFiles = qemuDomainQemuMonitorCommandWithFiles, /* 8.2.0 */
-#ifdef WITH_HAM_MIGRATE
     .domainQemuMonitorCommandAsync = qemuDomainQemuMonitorCommandAsync, /* 9.10.0 */
-#endif
     .domainQemuAttach = NULL, /* 0.9.4 - 5.5.0 */
     .domainQemuAgentCommand = qemuDomainQemuAgentCommand, /* 0.10.0 */
     .connectDomainQemuMonitorEventRegister = qemuConnectDomainQemuMonitorEventRegister, /* 1.2.3 */
