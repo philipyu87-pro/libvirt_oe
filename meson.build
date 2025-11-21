@@ -1610,6 +1610,8 @@ elif get_option('driver_openvz').enabled()
   error('OpenVZ driver can be enabled on Linux only')
 endif
 
+conf.set('WITH_HAM_MIGRATE', 1)
+
 if not get_option('driver_qemu').disabled()
   use_qemu = true
 
@@ -1629,10 +1631,6 @@ if not get_option('driver_qemu').disabled()
 
   if use_qemu
     conf.set('WITH_QEMU', 1)
-
-    if get_option('qemu_ham_migrate').enabled()
-      conf.set('WITH_HAM_MIGRATE', 1)
-    endif
 
     conf.set('WITH_CLIENT_QEMU', 0)
     qemu_moddir = get_option('qemu_moddir')
