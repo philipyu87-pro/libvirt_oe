@@ -225,6 +225,7 @@ int
 virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
                                  char **result, int asyncJob)
 {
+#ifdef WITH_HAM_MIGRATE
     virConnectPtr conn;
 
     VIR_DOMAIN_DEBUG(domain, "cmd=%s, result=%p, asyncJob=%d",
@@ -246,12 +247,14 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
             goto error;
         return ret;
     }
-#endif
     virReportUnsupportedError();
 
  error:
     virDispatchError(conn);
     return -1;
+#else
+    return -1;
+#endif
 }
 
 /**
