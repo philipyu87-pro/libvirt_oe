@@ -1630,7 +1630,7 @@ if not get_option('driver_qemu').disabled()
   if use_qemu
     conf.set('WITH_QEMU', 1)
 
-    if not get_option('qemu_ham_migrate').enabled()
+    if get_option('qemu_ham_migrate').enabled()
       conf.set('WITH_HAM_MIGRATE', 1)
     endif
 
