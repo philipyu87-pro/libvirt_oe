@@ -221,11 +221,11 @@ virDomainQemuMonitorCommandWithFiles(virDomainPtr domain,
  *
  * Since: 9.10.0
  */
+#ifdef WITH_HAM_MIGRATE
 int
 virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
                                  char **result, int asyncJob)
 {
-#ifdef WITH_HAM_MIGRATE
     virConnectPtr conn;
 
     VIR_DOMAIN_DEBUG(domain, "cmd=%s, result=%p, asyncJob=%d",
@@ -251,12 +251,8 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
  error:
     virDispatchError(conn);
     return -1;
-#else
-    VIR_DOMAIN_DEBUG(domain, "cmd=%s, result=%p, asyncJob=%d",
-                     cmd, result, asyncJob);
-    return -1;
-#endif
 }
+#endif
 
 /**
  * virDomainQemuAttach:
