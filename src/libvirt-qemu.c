@@ -238,7 +238,6 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
 
     virCheckNonNullArgGoto(result, error);
     virCheckReadOnlyGoto(conn->flags, error);
-#ifdef WITH_HAM_MIGRATE
     if (conn->driver->domainQemuMonitorCommandAsync) {
         int ret;
         ret = conn->driver->domainQemuMonitorCommandAsync(domain, cmd, result,
@@ -253,6 +252,8 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
     virDispatchError(conn);
     return -1;
 #else
+    VIR_DOMAIN_DEBUG(domain, "cmd=%s, result=%p, asyncJob=%d",
+                     cmd, result, asyncJob);
     return -1;
 #endif
 }
