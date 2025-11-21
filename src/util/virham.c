@@ -52,6 +52,7 @@ struct _virHamRackIpcClient {
     virHamRackIpcClientStart start;
     virHamRackIpcSyncSend syncSend;
     virHamRackIpcAsyncSend asyncSend;
+    virHamRackIpcCallbackDef *callback;
 };
 
 static virHamRackIpcClient *rackIpcClient;
@@ -136,6 +137,8 @@ virHamRackIpcSyncSendAndRecv(const char *req)
     sendData->buffer = g_malloc0(sendData->length);
     memcpy(sendData->buffer, req, sendData->length);
 
+    rackIpcClient->callback = g_new0(virHamRackIpcCallbackDef, 1);
+
     if ((code = rackIpcClient->syncSend(sendData, recvData)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to communicate with RackAgentIpcServer with code %1$d"), code);
@@ -197,7 +200,7 @@ virHamRackIpcAsyncSendAndRecv(const char *req, virHamRackIpcCallbackDef *callbac
     sendData->buffer = g_malloc0(sendData->length);
     memcpy(sendData->buffer, req, sendData->length);
 
-    if ((code = rackIpcClient->asyncSend(sendData, callback)) != 0) {
+    if ((code = rackIpcClient->asyncSend(sendData, rackIpcClient->callback)) != 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
                        _("failed to send request to RackAgentIpcServer with code %1$d"), code);
         return -1;
@@ -210,7 +213,6 @@ void
 virHamClearAll(const char *hostname)
 {
     g_autofree char *req = NULL;
-    virHamRackIpcCallbackDef *callback = g_new0(virHamRackIpcCallbackDef, 1);
 
     if (!(req = virHamGetClearReqInit(VIR_HAM_CLEAR_ALL, hostname))) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
@@ -219,7 +221,7 @@ virHamClearAll(const char *hostname)
     }
     VIR_INFO("Ham migration clear all borrowed numa nodes request: %s", NULLSTR(req));
 
-    if (virHamRackIpcAsyncSendAndRecv(req, callback) < 0)
+    if (virHamRackIpcAsyncSendAndRecv(req) < 0)
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to clear all borrowed numa nodes"));
 }
