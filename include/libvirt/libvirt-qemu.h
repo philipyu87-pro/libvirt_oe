@@ -51,10 +51,10 @@ int virDomainQemuMonitorCommandWithFiles(virDomainPtr domain,
                                          char **result,
                                          unsigned int flags);
 
-#ifdef WITH_HAM_MIGRATE
+
 int virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
                                      char **result, int asyncJob);
-#endif
+
 
 virDomainPtr virDomainQemuAttach(virConnectPtr domain,
                                  unsigned int pid_value,
