@@ -237,7 +237,7 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
 
     virCheckNonNullArgGoto(result, error);
     virCheckReadOnlyGoto(conn->flags, error);
-
+#ifdef WITH_HAM_MIGRATE
     if (conn->driver->domainQemuMonitorCommandAsync) {
         int ret;
         ret = conn->driver->domainQemuMonitorCommandAsync(domain, cmd, result,
@@ -246,7 +246,7 @@ virDomainQemuMonitorCommandAsync(virDomainPtr domain, const char *cmd,
             goto error;
         return ret;
     }
-
+#endif
     virReportUnsupportedError();
 
  error:
