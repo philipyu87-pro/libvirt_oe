@@ -185,7 +185,7 @@ virHamGetClearReqInit(virHamClearType type, const char *hostname)
 }
 
 static int
-virHamRackIpcAsyncSendAndRecv(const char *req, virHamRackIpcCallbackDef *callback)
+virHamRackIpcAsyncSendAndRecv(const char *req)
 {
     g_autoptr(virHamRackIpcData) sendData = g_new0(virHamRackIpcData, 1);
     int code;
