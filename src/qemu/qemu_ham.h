@@ -7,6 +7,7 @@
 #ifndef QEMU_HAM_H
 #define QEMU_HAM_H
 
+#ifdef WITH_HAM_MIGRATE
 #include "virconftypes.h"
 #include "virdomainjob.h"
 #include "virham.h"
@@ -40,4 +41,5 @@ int qemuHamRollbackPages(virDomainObj *vm);
 
 void qemuHamSendClearReq(qemuHamMigrationInfo *hamInfo, virHamClearType type);
 
+#endif
 #endif
