@@ -4781,7 +4781,8 @@ qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
 {
     VIR_WARN("Client tried unsupported migrate type");
     virReportError(VIR_ERR_AUTH_FAILED, "%s",
-                   _("authentication failed"));
+                   _("authentication failed: server=%p, client=%p, msg=%p, rerr-=%p, args=%p, ret=%p"),
+                   server, client, msg, rerr, args, ret);
     virNetMessageSaveError(rerr);
     return -1;
 }
