@@ -4739,7 +4739,6 @@ qemuDispatchDomainMonitorCommandWithFiles(virNetServer *server G_GNUC_UNUSED,
 }
 
 
-#ifdef WITH_HAM_MIGRATE
 static int
 qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
                                       virNetServerClient *client,
@@ -4770,7 +4769,6 @@ qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
     virObjectUnref(dom);
     return rv;
 }
-#endif
 
 
 static int
