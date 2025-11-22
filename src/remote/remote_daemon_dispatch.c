@@ -4739,6 +4739,7 @@ qemuDispatchDomainMonitorCommandWithFiles(virNetServer *server G_GNUC_UNUSED,
 }
 
 
+#ifdef WITH_HAM_MIGRATE
 static int
 qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
                                       virNetServerClient *client,
@@ -4769,6 +4770,22 @@ qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
     virObjectUnref(dom);
     return rv;
 }
+#else
+static int
+qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
+                                      virNetServerClient *client,
+                                      virNetMessage *msg G_GNUC_UNUSED,
+                                      struct virNetMessageError *rerr,
+                                      qemu_domain_monitor_command_async_args *args,
+                                      qemu_domain_monitor_command_async_ret *ret)
+{
+    VIR_WARN("Client tried unsupported migrate type");
+    virReportError(VIR_ERR_AUTH_FAILED, "%s",
+                   _("authentication failed"));
+    virNetMessageSaveError(rerr);
+    return -1;
+}
+#endif
 
 
 static int
