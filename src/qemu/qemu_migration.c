@@ -116,7 +116,15 @@ qemuMigrationJobStart(virDomainObj *vm,
 
     if (job == VIR_ASYNC_JOB_MIGRATION_IN) {
         op = VIR_DOMAIN_JOB_OPERATION_MIGRATION_IN;
+#ifdef WITH_HAM_MIGRATE
+        if (apiFlags & VIR_MIGRATE_LDST) {
+            mask = JOB_MASK(VIR_JOB_QUERY);
+        } else {
+            mask = VIR_JOB_NONE;
+        }
+#else
         mask = VIR_JOB_NONE;
+#endif
     } else {
         op = VIR_DOMAIN_JOB_OPERATION_MIGRATION_OUT;
         mask = VIR_JOB_DEFAULT_MASK |

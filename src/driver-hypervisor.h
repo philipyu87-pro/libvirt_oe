@@ -900,13 +900,6 @@ typedef int
                                            char **result,
                                            unsigned int flags);
 
-#ifdef WITH_HAM_MIGRATE
-typedef int
-(*virDrvDomainQemuMonitorCommandAsync)(virDomainPtr domain,
-                                       const char *cmd,
-                                       char **result,
-                                       int asyncJob);
-#endif
 
 typedef char *
 (*virDrvDomainQemuAgentCommand)(virDomainPtr domain,
@@ -1652,9 +1645,6 @@ struct _virHypervisorDriver {
     virDrvDomainSnapshotDelete domainSnapshotDelete;
     virDrvDomainQemuMonitorCommand domainQemuMonitorCommand;
     virDrvDomainQemuMonitorCommandWithFiles domainQemuMonitorCommandWithFiles;
-#ifdef WITH_HAM_MIGRATE
-    virDrvDomainQemuMonitorCommandAsync domainQemuMonitorCommandAsync;
-#endif
     virDrvDomainQemuAttach domainQemuAttach;
     virDrvDomainQemuAgentCommand domainQemuAgentCommand;
     virDrvConnectDomainQemuMonitorEventRegister connectDomainQemuMonitorEventRegister;

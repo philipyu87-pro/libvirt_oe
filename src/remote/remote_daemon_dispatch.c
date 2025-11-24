@@ -4739,56 +4739,6 @@ qemuDispatchDomainMonitorCommandWithFiles(virNetServer *server G_GNUC_UNUSED,
 }
 
 
-#ifdef WITH_HAM_MIGRATE
-static int
-qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
-                                      virNetServerClient *client,
-                                      virNetMessage *msg G_GNUC_UNUSED,
-                                      struct virNetMessageError *rerr,
-                                      qemu_domain_monitor_command_async_args *args,
-                                      qemu_domain_monitor_command_async_ret *ret)
-{
-    virDomainPtr dom = NULL;
-    int rv = -1;
-    virConnectPtr conn = remoteGetHypervisorConn(client);
-
-    if (!conn)
-        goto cleanup;
-
-    if (!(dom = get_nonnull_domain(conn, args->dom)))
-        goto cleanup;
-
-    if (virDomainQemuMonitorCommandAsync(dom, args->cmd, &ret->result,
-                                         args->asyncJob) < 0)
-        goto cleanup;
-
-    rv = 0;
-
- cleanup:
-    if (rv < 0)
-        virNetMessageSaveError(rerr);
-    virObjectUnref(dom);
-    return rv;
-}
-#else
-static int
-qemuDispatchDomainMonitorCommandAsync(virNetServer *server G_GNUC_UNUSED,
-                                      virNetServerClient *client,
-                                      virNetMessage *msg G_GNUC_UNUSED,
-                                      struct virNetMessageError *rerr,
-                                      qemu_domain_monitor_command_async_args *args,
-                                      qemu_domain_monitor_command_async_ret *ret)
-{
-    VIR_WARN("Client tried unsupported migrate type");
-    VIR_DEBUG("server=%p, client=%p, msg=%p, rerr-=%p, args=%p, ret=%p", server, client, msg, rerr, args, ret);
-    virReportError(VIR_ERR_AUTH_FAILED, "%s",
-                   _("authentication failed"));
-    virNetMessageSaveError(rerr);
-    return -1;
-}
-#endif
-
-
 static int
 remoteDispatchDomainMigrateBegin3(virNetServer *server G_GNUC_UNUSED,
                                   virNetServerClient *client,

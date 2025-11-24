@@ -13478,35 +13478,6 @@ qemuDomainQemuMonitorCommand(virDomainPtr domain,
     return qemuDomainQemuMonitorCommandWithFiles(domain, cmd, 0, NULL, NULL, NULL, result, flags);
 }
 
-#ifdef WITH_HAM_MIGRATE
-static int
-qemuDomainQemuMonitorCommandAsync(virDomainPtr domain,
-                                  const char *cmd,
-                                  char **result,
-                                  int asyncJob)
-{
-    virQEMUDriver *driver = domain->conn->privateData;
-    virDomainObj *vm = NULL;
-    int ret = -1;
-
-    if (!(vm = qemuDomainObjFromDomain(domain)))
-        goto cleanup;
-
-    if (virDomainQemuMonitorCommandAsyncEnsureACL(domain->conn, vm->def) < 0)
-        goto cleanup;
-
-    if (virDomainObjCheckActive(vm) < 0)
-        goto cleanup;
-
-    qemuDomainObjTaint(driver, vm, VIR_DOMAIN_TAINT_CUSTOM_MONITOR, NULL);
-
-    ret = qemuDomainSendQemuMonitorCommandAsync(vm, cmd, result, asyncJob);
-
- cleanup:
-    virDomainObjEndAPI(&vm);
-    return ret;
-}
-#endif
 
 static int
 qemuDomainOpenConsole(virDomainPtr dom,
@@ -20377,9 +20348,6 @@ static virHypervisorDriver qemuHypervisorDriver = {
     .domainSnapshotDelete = qemuDomainSnapshotDelete, /* 0.8.0 */
     .domainQemuMonitorCommand = qemuDomainQemuMonitorCommand, /* 0.8.3 */
     .domainQemuMonitorCommandWithFiles = qemuDomainQemuMonitorCommandWithFiles, /* 8.2.0 */
-#ifdef WITH_HAM_MIGRATE
-    .domainQemuMonitorCommandAsync = qemuDomainQemuMonitorCommandAsync, /* 9.10.0 */
-#endif
     .domainQemuAttach = NULL, /* 0.9.4 - 5.5.0 */
     .domainQemuAgentCommand = qemuDomainQemuAgentCommand, /* 0.10.0 */
     .connectDomainQemuMonitorEventRegister = qemuConnectDomainQemuMonitorEventRegister, /* 1.2.3 */
