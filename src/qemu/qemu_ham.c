@@ -52,6 +52,24 @@ qemuHamMigrationInfoFree(qemuHamMigrationInfo *hamInfo)
     VIR_FREE(hamInfo);
 }
 
+int
+qemuDomainSendQemuMonitorCommandAsync(virDomainObj *vm,
+                                      const char *cmd,
+                                      char **result,
+                                      virDomainAsyncJob asyncJob)
+{
+    qemuDomainObjPrivate *priv = vm->privateData;
+    int ret;
+
+    if (qemuDomainObjEnterMonitorAsync(vm, asyncJob) < 0)
+        return -1;
+
+    ret = qemuMonitorArbitraryCommand(priv->mon, cmd, -1, result, false);
+    qemuDomainObjExitMonitor(vm);
+
+    return ret;
+}
+
 static virJSONValue *
 qemuHamSendQemuMonitorCommand(virDomainObj *vm,
                               virDomainPtr domain,
@@ -80,6 +98,9 @@ qemuHamSendQemuMonitorCommand(virDomainObj *vm,
                        _("failed to convert QMP command json object to string"));
         return NULL;
     }
+
+    if (vm)
+        ret = qemuDomainSendQemuMonitorCommandAsync(vm, monitorCmd, &result, asyncJob);
 
     if (domain)
         ret = domain->conn->driver->domainQemuMonitorCommand(domain, monitorCmd, &result, 0);
