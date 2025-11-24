@@ -23,11 +23,6 @@ struct _qemuHamMigrationInfo {
 void qemuHamMigrationInfoFree(qemuHamMigrationInfo *hamInfo);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(qemuHamMigrationInfo, qemuHamMigrationInfoFree);
 
-int qemuDomainSendQemuMonitorCommandAsync(virDomainObj *vm,
-                                          const char *cmd,
-                                          char **result,
-                                          virDomainAsyncJob asyncJob);
-
 int qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
                             virConnectPtr dconn,
                             virDomainObj *vm,
