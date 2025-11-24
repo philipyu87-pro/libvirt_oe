@@ -6548,6 +6548,7 @@ cmdDomjobabort(vshControl *ctl, const vshCmd *cmd)
 
     if (vshCommandOptBool(cmd, "postcopy"))
         flags |= VIR_DOMAIN_ABORT_JOB_POSTCOPY;
+
 #ifdef WITH_HAM_MIGRATE
     if (vshCommandOptBool(cmd, "ham"))
         flags |= VIR_DOMAIN_ABORT_JOB_HAM;

@@ -900,7 +900,6 @@ typedef int
                                            char **result,
                                            unsigned int flags);
 
-
 typedef char *
 (*virDrvDomainQemuAgentCommand)(virDomainPtr domain,
                                 const char *cmd,

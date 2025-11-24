@@ -89,6 +89,7 @@ struct qemu_domain_monitor_command_with_files_ret {
     remote_nonnull_string result;
 };
 
+
 /* Define the program number, protocol version and procedure numbers here. */
 const QEMU_PROGRAM = 0x20008087;
 const QEMU_PROTOCOL_VERSION = 1;

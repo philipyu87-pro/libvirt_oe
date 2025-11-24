@@ -161,6 +161,7 @@ daemonConfigNew(bool privileged G_GNUC_UNUSED)
     data->admin_keepalive_count = 5;
 
     data->ovs_timeout = VIR_NETDEV_OVS_DEFAULT_TIMEOUT;
+
 #ifdef WITH_HAM_MIGRATE
     data->vir_ham_cancelled_timeout = 1;
     data->vir_ham_rack_ipc_timeout =  3;
@@ -382,6 +383,7 @@ daemonConfigLoadOptions(struct daemonConfig *data,
 
     if (virConfGetValueUInt(conf, "ovs_timeout", &data->ovs_timeout) < 0)
         return -1;
+
 #ifdef WITH_HAM_MIGRATE
     if (virConfGetValueUInt(conf, "vir_ham_rack_ipc_timeout", &data->vir_ham_rack_ipc_timeout) < 0)
         return -1;

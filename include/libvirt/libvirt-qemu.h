@@ -51,7 +51,6 @@ int virDomainQemuMonitorCommandWithFiles(virDomainPtr domain,
                                          char **result,
                                          unsigned int flags);
 
-
 virDomainPtr virDomainQemuAttach(virConnectPtr domain,
                                  unsigned int pid_value,
                                  unsigned int flags);
