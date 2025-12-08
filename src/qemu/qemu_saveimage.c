@@ -172,7 +172,7 @@ virQEMUSaveDataWrite(virQEMUSaveData *data,
 
     if (safewrite(fd, header, sizeof(*header)) != sizeof(*header)) {
         virReportSystemError(errno,
-                             _("failed to write header to domain save file '%1$s'"),
+                             _("failed tove file '%1$s'"),
                              path);
         return -1;
     }
