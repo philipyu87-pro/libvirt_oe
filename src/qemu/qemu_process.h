@@ -245,12 +245,12 @@ unsigned char * virParseCPUList(int *cpumaplen,
                                 const char *cpulist,
                                 int maxcpu);
 
-int qemuProcessHandleMigrationPid(qemuMonitorPtr mon ATTRIBUTE_UNUSED,
+int qemuProcessHandleMigrationPid(qemuMonitorPtr mon __attribute__((unused)),
                                   virDomainObjPtr vm,
                                   int mpid,
                                   void *opaque);
 
-int qemuProcessHandleMigrationMultiFdPids(qemuMonitorPtr mon ATTRIBUTE_UNUSED,
+int qemuProcessHandleMigrationMultiFdPids(qemuMonitorPtr mon __attribute__((unused)),
                                           virDomainObjPtr vm,
                                           int mpid,
                                           void *opaque);

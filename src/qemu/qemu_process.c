@@ -2968,7 +2968,7 @@ qemuProcessSetMigthreadAffinity(qemuDomainObjPrivatePtr priv,
 
 
 int
-qemuProcessHandleMigrationPid(qemuMonitorPtr mon ATTRIBUTE_UNUSED,
+qemuProcessHandleMigrationPid(qemuMonitorPtr mon __attribute__((unused)),
                               virDomainObjPtr vm,
                               int mpid,
                               void *opaque G_GNUC_UNUSED)
@@ -3026,7 +3026,7 @@ qemuProcessHandleMigrationPid(qemuMonitorPtr mon ATTRIBUTE_UNUSED,
 
 
 int
-qemuProcessHandleMigrationMultiFdPids(qemuMonitorPtr mon ATTRIBUTE_UNUSED,
+qemuProcessHandleMigrationMultiFdPids(qemuMonitorPtr mon __attribute__((unused)),
                                       virDomainObjPtr vm,
                                       int mpid,
                                       void *opaque G_GNUC_UNUSED)
