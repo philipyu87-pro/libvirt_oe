@@ -2887,6 +2887,7 @@ struct _virDomainCCADef {
     char *measurement_algo;
     char *personalization_value;
     virTristateBool measurement_log;
+    virTristateBool ccal_enable;
 };
 
 struct _virDomainSecDef {
