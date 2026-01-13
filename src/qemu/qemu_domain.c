@@ -4233,6 +4233,10 @@ qemuDomainDefAddDefaultDevices(virQEMUDriver *driver,
         addPCIeRoot = true;
         break;
 
+    case VIR_ARCH_SW_64:
+        addPCIeRoot = true;
+        break;
+
     case VIR_ARCH_ARMV7B:
     case VIR_ARCH_CRIS:
     case VIR_ARCH_ITANIUM:
@@ -5646,7 +5650,10 @@ qemuDomainControllerDefPostParse(virDomainControllerDef *cont,
             } else if (ARCH_IS_LOONGARCH(def->os.arch)) {
                 if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_QEMU_XHCI))
                     cont->model = VIR_DOMAIN_CONTROLLER_MODEL_USB_QEMU_XHCI;
-            }
+            } else if (def->os.arch == VIR_ARCH_SW_64) {
+                if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_QEMU_XHCI))
+		    cont->model = VIR_DOMAIN_CONTROLLER_MODEL_USB_QEMU_XHCI;
+	    }
         }
         /* forbid usb model 'qusb1' and 'qusb2' in this kind of hyperviosr */
         if (cont->model == VIR_DOMAIN_CONTROLLER_MODEL_USB_QUSB1 ||
@@ -5949,7 +5956,8 @@ qemuDomainDefaultVideoDevice(const virDomainDef *def,
     if (qemuDomainIsARMVirt(def) ||
         qemuDomainIsLoongArchVirt(def) ||
         qemuDomainIsRISCVVirt(def) ||
-        ARCH_IS_S390(def->os.arch)) {
+        ARCH_IS_S390(def->os.arch) ||
+	ARCH_IS_SW64(def->os.arch)) {
         return VIR_DOMAIN_VIDEO_TYPE_VIRTIO;
     }
     if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_CIRRUS_VGA))
@@ -8973,6 +8981,19 @@ qemuDomainMachineIsMipsMalta(const char *machine,
     return false;
 }
 
+static bool
+qemuDomainMachineIsSW64(const char *machine,
+                        const virArch arch)
+{
+    if (!ARCH_IS_SW64(arch))
+        return false;
+
+    if (STRPREFIX(machine, "core"))
+        return true;
+
+    return false;
+}
+
 
 /* You should normally avoid this function and use
  * qemuDomainHasBuiltinIDE() instead. */
@@ -9057,6 +9078,13 @@ bool
 qemuDomainIsLoongArchVirt(const virDomainDef *def)
 {
     return qemuDomainMachineIsLoongArchVirt(def->os.machine, def->os.arch);
+}
+
+
+bool
+qemuDomainIsSW64(const virDomainDef *def)
+{
+    return qemuDomainMachineIsSW64(def->os.machine, def->os.arch);
 }
 
 
