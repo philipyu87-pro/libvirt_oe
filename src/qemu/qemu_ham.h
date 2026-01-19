@@ -20,6 +20,11 @@ struct _qemuHamMigrationInfo {
     int dstPid;
 };
 
+typedef enum {
+    PGTABLE_FLAG_INVALID_TO_NONCACHEABLE = 1,
+    PGTABLE_FLAG_NONCACHEABLE_TO_CACHEABLE = 2,
+} hamModifyPgtableFlag;
+
 void qemuHamMigrationInfoFree(qemuHamMigrationInfo *hamInfo);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(qemuHamMigrationInfo, qemuHamMigrationInfoFree);
 
@@ -34,7 +39,7 @@ int qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
                             char *cookieout,
                             int cookieoutlen);
 
-int qemuHamModifyPgtable(virDomainObj *vm);
+int qemuHamModifyPgtable(virDomainObj *vm, virDomainPtr domain, int flag);
 
 int qemuHamRollbackPages(virDomainObj *vm);
 
