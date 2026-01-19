@@ -395,14 +395,27 @@ qemuHamSendRamInfo(qemuHamRamInfo *ramInfo, virDomainObj *vm)
 }
 
 int
-qemuHamModifyPgtable(virDomainObj *vm)
+qemuHamModifyPgtable(virDomainObj *vm, virDomainPtr domain, int flag)
 {
     g_autoptr(virJSONValue) result = NULL;
+    g_autoptr(virJSONValue) arguments = virJSONValueNewObject();
 
-    if (!(result = qemuHamSendQemuMonitorCommand(vm, NULL, "modify-pgtable", NULL,
-                                                 VIR_ASYNC_JOB_MIGRATION_IN))) {
+    if (virJSONValueObjectAppendNumberInt(arguments, "flag", flag) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
-                       _("unable to execute QMP command 'modify-pgtable'"));
+                       _("failed to add flag to arguments json object"));
+        return -1;
+    }
+
+    if (vm || domain) {
+        if (!(result = qemuHamSendQemuMonitorCommand(vm, domain, "modify-pgtable", NULL,
+                                                   VIR_ASYNC_JOB_MIGRATION_IN))) {
+            virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                           _("unable to execute QMP command 'modify-pgtable'"));
+            return -1;
+        }
+    } else {
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("the vm and domain are NULL"));
         return -1;
     }
 
@@ -580,6 +593,12 @@ qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
     if (qemuHamGetBorrowInfo(hamInfo, ramInfo, resp) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                        _("failed to get borrow info"));
+        goto cleanup;
+    }
+
+    if (qemuHamModifyPgtable(NULL, ddomain, PGTABLE_FLAG_INVALID_TO_NONCACHEABLE)) {
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                         _("failed to modify pgtable to domain on dst"));
         goto cleanup;
     }
 
