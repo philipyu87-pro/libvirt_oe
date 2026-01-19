@@ -6656,15 +6656,6 @@ qemuMigrationDstFinishFresh(virQEMUDriver *driver,
             return -1;
     }
 
-#ifdef WITH_HAM_MIGRATE
-    if ((flags & VIR_MIGRATE_LDST) && qemuHamModifyPgtable(vm) < 0) {
-        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
-                       _("failed to modify page table for ham migration"));
-        if (v3proto)
-            return -1;
-    }
-#endif
-
     if (vm->job->current->status == VIR_DOMAIN_JOB_STATUS_POSTCOPY)
         *inPostCopy = true;
 
@@ -6720,6 +6711,15 @@ qemuMigrationDstFinishFresh(virQEMUDriver *driver,
         qemuDomainJobSetStatsType(vm->job->completed,
                                   QEMU_DOMAIN_JOB_STATS_TYPE_MIGRATION);
     }
+
+#ifdef WITH_HAM_MIGRATE
+    if ((flags & VIR_MIGRATE_LDST) && qemuHamModifyPgtable(vm, NULL, 2) < 0) {
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("failed to modify page table for ham migration"));
+        if (v3proto)
+            return -1;
+    }
+#endif
 
     return 0;
 }

@@ -34,7 +34,7 @@ int qemuHamMigrationPrepare(qemuHamMigrationInfo *hamInfo,
                             char *cookieout,
                             int cookieoutlen);
 
-int qemuHamModifyPgtable(virDomainObj *vm);
+int qemuHamModifyPgtable(virDomainObj *vm, virDomainPtr domain, int flag);
 
 int qemuHamRollbackPages(virDomainObj *vm);
 
