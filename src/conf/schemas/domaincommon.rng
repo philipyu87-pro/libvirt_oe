@@ -588,7 +588,7 @@
         </attribute>
       </optional>
       <optional>
-        <attribute name="ccal-enable">
+        <attribute name="hisi-cca-enable">
           <ref name="virYesNo"/>
         </attribute>
       </optional>

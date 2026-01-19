@@ -9887,15 +9887,15 @@ qemuBuildCCACommandLine(virCommand *cmd, virDomainCCADef *cca, qemuDomainObjPriv
 {
     g_autoptr(virJSONValue) props = NULL;
 
-    VIR_DEBUG("measurement_algorithm=%s personalization_value=%s measurement_log=%d ccal_enable=%d",
+    VIR_DEBUG("measurement_algorithm=%s personalization_value=%s measurement_log=%d hisi_cca_enable=%d",
               cca->measurement_algo, cca->personalization_value,
-              cca->measurement_log, cca->ccal_enable);
+              cca->measurement_log, cca->hisi_cca_enable);
 
     if (qemuMonitorCreateObjectProps(&props, "rme-guest", "rme0",
                                      "S:measurement-algorithm", cca->measurement_algo,
                                      "S:personalization-value", cca->personalization_value,
                                      "T:measurement-log", cca->measurement_log,
-                                     "T:ccal-enable", cca->ccal_enable,
+                                     "T:hisi-cca-enable", cca->hisi_cca_enable,
                                      NULL) < 0)
         return -1;
 

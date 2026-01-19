@@ -13596,8 +13596,8 @@ virDomainCCADefParseXML(virDomainCCADef *def,
                                &def->measurement_log) < 0)
         return -1;
 
-    if (virXMLPropTristateBool(ctxt->node, "ccal-enable", VIR_XML_PROP_NONE,
-                               &def->ccal_enable) < 0)
+    if (virXMLPropTristateBool(ctxt->node, "hisi-cca-enable", VIR_XML_PROP_NONE,
+                               &def->hisi_cca_enable) < 0)
         return -1;
     return 0;
 }
@@ -26795,9 +26795,9 @@ virDomainSecDefFormat(virBuffer *buf, virDomainSecDef *sec)
     case VIR_DOMAIN_LAUNCH_SECURITY_CCA: {
         virDomainCCADef *cca = &sec->data.cca;
 
-        if (cca->ccal_enable) {
-            virBufferAsprintf(&attrBuf, " ccal-enable='%s'",
-                              virTristateBoolTypeToString(cca->ccal_enable));
+        if (cca->hisi_cca_enable) {
+            virBufferAsprintf(&attrBuf, " hisi-cca-enable='%s'",
+                              virTristateBoolTypeToString(cca->hisi_cca_enable));
         }
         if (cca->measurement_log) {
             virBufferAsprintf(&attrBuf, " measurement-log='%s'",

@@ -8769,7 +8769,7 @@ Arm Confidential Compute Architecture software stack:
 
   <domain>
     ...
-    <launchSecurity type='cca' measurement-log='yes' ccal-enable='yes'>
+    <launchSecurity type='cca' measurement-log='yes' hisi-cca-enable='yes'>
       <measurement-algo>sha256</measurement-algo>
       <personalization-value>...</personalization-value>
     </launchSecurity>
@@ -8797,8 +8797,8 @@ The ``<launchSecurity/>`` element accepts the following attributes:
    an event log in the format defined by the Trusted Computing Group
    for TPM2.
 
-``ccal-enable``
-   The optional ``ccal-enable`` element provides a way to enable
+``hisi-cca-enable``
+   The optional ``hisi-cca-enable`` element provides a way to enable
    ccal support.
 
 Example configs
